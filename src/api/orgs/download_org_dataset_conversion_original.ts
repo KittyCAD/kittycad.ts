@@ -20,7 +20,7 @@ type DownloadOrgDatasetConversionOriginalReturn = unknown
  * @property {Client} [client] Optional client with auth token.
  * @property {Uuid} id Dataset identifier. (path)
  * @property {Uuid} conversion_id Conversion identifier. (path)
- * @returns {Promise<DownloadOrgDatasetConversionOriginalReturn>} Response payload.
+ * @returns {Promise<DownloadOrgDatasetConversionOriginalReturn>} The original source file. Its media type is inferred from its filename.
  */
 export default async function download_org_dataset_conversion_original({
   client,

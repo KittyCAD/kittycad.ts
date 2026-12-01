@@ -18,7 +18,7 @@ type GetPublicProjectThumbnailReturn = Response
  * @param params Function parameters.
  * @property {Client} [client] Optional client with auth token.
  * @property {Uuid} id The identifier. (path)
- * @returns {Promise<GetPublicProjectThumbnailReturn>} Response payload.
+ * @returns {Promise<GetPublicProjectThumbnailReturn>} The project thumbnail image.
  */
 export default async function get_public_project_thumbnail({
   client,

@@ -18,7 +18,7 @@ type DownloadOrgDatasetSuccessfulKclBulkReturn = unknown
  * @param params Function parameters.
  * @property {Client} [client] Optional client with auth token.
  * @property {Uuid} id The identifier. (path)
- * @returns {Promise<DownloadOrgDatasetSuccessfulKclBulkReturn>} Response payload.
+ * @returns {Promise<DownloadOrgDatasetSuccessfulKclBulkReturn>} A TAR archive of the dataset's successful KCL conversions.
  */
 export default async function download_org_dataset_successful_kcl_bulk({
   client,

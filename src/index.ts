@@ -8,6 +8,7 @@ import list_org_addresses from './api/addresses/list_org_addresses.js'
 import list_user_addresses from './api/addresses/list_user_addresses.js'
 import update_org_address from './api/addresses/update_org_address.js'
 import update_user_address from './api/addresses/update_user_address.js'
+import verify_user_address from './api/addresses/verify_user_address.js'
 import { list_org_addresses_pager } from './api/addresses/list_org_addresses.js'
 import { list_user_addresses_pager } from './api/addresses/list_user_addresses.js'
 export const addresses = {
@@ -23,6 +24,7 @@ export const addresses = {
   list_user_addresses_pager,
   update_org_address,
   update_user_address,
+  verify_user_address,
 }
 
 import get_api_call from './api/api-calls/get_api_call.js'
@@ -632,6 +634,8 @@ export type {
   AddressPostalResponse,
   AddressResponse,
   AddressResponseResultsPage,
+  AddressVerificationFieldError,
+  AddressVerificationResponse,
   AdjacencyInfo,
   AggregateUsageCollectionThresholdBounds,
   AggregateUsageCollectionThresholdSet,
@@ -710,6 +714,7 @@ export type {
   ComplementaryEdges,
   ComponentTransform,
   CompressionType,
+  ComputeOrthographicProjection,
   Conversation,
   ConversationResultsPage,
   ConversionParams,
@@ -822,6 +827,7 @@ export type {
   Export,
   Export2d,
   Export3d,
+  Export3dFormat,
   ExportFile,
   ExtendPath,
   ExtendedUser,
@@ -893,6 +899,7 @@ export type {
   KclCodeCompletionParams,
   KclCodeCompletionRequest,
   KclCodeCompletionResponse,
+  KclExportFormat,
   KclFile,
   KclMigrationOperation,
   KclMigrationRequest,
@@ -1019,6 +1026,7 @@ export type {
   PhysicalProperties,
   PlanInterval,
   PlanStep,
+  PlanarFrame,
   PlaneIntersectAndProject,
   PlaneSetColor,
   PlyStorage,
@@ -1053,6 +1061,11 @@ export type {
   ProjectVersionSummaryResponse,
   ProjectVersionSummaryResponseResultsPage,
   Projection,
+  ProjectionCurve,
+  ProjectionCurveGeometry,
+  ProjectionCurveSource,
+  ProjectionCurveVisibility,
+  ProjectionHiddenLineMode,
   PublicEmailMarketingConsentRequest,
   PublicMailingListMembershipRequest,
   PublicProjectOwnerResponse,
@@ -1163,6 +1176,8 @@ export type {
   Sweep,
   System,
   TakeSnapshot,
+  TessellationMode,
+  TessellationOptions,
   TextToCadModel,
   TextToCadMultiFileIterationBody,
   TextToCadResponse,
@@ -1229,6 +1244,7 @@ export type {
   WebsiteCadUserInfoForm,
   WebsiteSalesForm,
   WebsiteSupportForm,
+  Winding,
   WorldCoordinateSystem,
   ZooProductSubscription,
   ZooProductSubscriptionDowngradeReason,
