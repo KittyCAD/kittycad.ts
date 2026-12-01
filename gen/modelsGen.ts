@@ -198,7 +198,8 @@ async function main() {
     }
     if (schema.allOf) {
       const ref = (schema.allOf[0] as any).$ref
-      return `${namePart} ${typeReference[ref]}`
+      // A union member may reference a component generated later.
+      return `${namePart} ${typeReference[ref] ?? typeNameReference[ref] ?? 'unknown'}`
     }
     if (schema.type === 'array') {
       return `${namePart} ${makeTypeStringForNode(schema.items as any)}[]`
