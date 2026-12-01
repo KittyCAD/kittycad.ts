@@ -3245,7 +3245,7 @@ export interface Export3d {
   files: ExportFile[]
 }
 
-export type Export3dFormat = undefined | undefined
+export type Export3dFormat = OutputFormat3d | KclExportFormat
 
 export interface ExportFile {
   /** title:String, format:byte, description:The contents of the file, base64 encoded. */
