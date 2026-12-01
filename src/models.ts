@@ -4891,7 +4891,7 @@ export interface KclMigrationResult {
   /**
    * {
    *   "default": false,
-   *   "description": "Confirmed rejection or failure before conversion started. Only unsuccessful attempts may set this; API excludes them from the daily attempt allowance. Missing evidence defaults to counting the attempt."
+   *   "description": "The worker confirmed that conversion never started. Defaults to false."
    * }
    */
   conversion_not_started?: boolean
