@@ -194,6 +194,7 @@ import create_kcl_code_completions from './api/ml/create_kcl_code_completions.js
 import create_proprietary_to_kcl from './api/ml/create_proprietary_to_kcl.js'
 import create_text_to_cad_part_feedback from './api/ml/create_text_to_cad_part_feedback.js'
 import get_custom_model from './api/ml/get_custom_model.js'
+import get_kcl_migration_original from './api/ml/get_kcl_migration_original.js'
 import get_text_to_cad_part_for_user from './api/ml/get_text_to_cad_part_for_user.js'
 import list_conversations_for_user from './api/ml/list_conversations_for_user.js'
 import list_text_to_cad_parts_for_user from './api/ml/list_text_to_cad_parts_for_user.js'
@@ -206,6 +207,7 @@ export const ml = {
   create_proprietary_to_kcl,
   create_text_to_cad_part_feedback,
   get_custom_model,
+  get_kcl_migration_original,
   get_text_to_cad_part_for_user,
   list_conversations_for_user,
   list_conversations_for_user_pager,
