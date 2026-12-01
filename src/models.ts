@@ -124,6 +124,39 @@ export interface AddressResponseResultsPage {
   next_page?: string
 }
 
+export interface AddressVerificationFieldError {
+  /**
+   * {
+   *   "nullable": true
+   * }
+   */
+  code?: string
+  field: string
+  message: string
+  /**
+   * {
+   *   "nullable": true
+   * }
+   */
+  suggestion?: string
+}
+
+export type AddressVerificationResponse =
+  | {
+      /** The corrected postal destination. Keep the contact information submitted by the customer when saving. */
+      postal: AddressDetails
+      status: 'verified'
+    }
+  | {
+      /** EasyPost's machine-readable verification failure code. */
+      code: string
+      /** Field errors; provider text-only errors use the whole-address field, "address". */
+      errors: AddressVerificationFieldError[]
+      /** The provider's explanation of the validation failure. */
+      message: string
+      status: 'invalid'
+    }
+
 export interface AdjacencyInfo {
   /** nullable:true, description:Next adjacent edge and face info. */
   adjacent_info?: EdgeInfo
@@ -1933,6 +1966,11 @@ export interface ComponentTransform {
 
 export type CompressionType = 'zstd'
 
+export interface ComputeOrthographicProjection {
+  /** Bounded curves in projection-local coordinates, with lengths in millimeters. Curve ordering is not a persistent identity. An empty list is valid. */
+  curves: ProjectionCurve[]
+}
+
 export interface Conversation {
   /** title:DateTime, format:date-time, description:The date and time the conversation was created. */
   created_at: string
@@ -2950,6 +2988,7 @@ export type ErrorCode =
   | 'bad_request'
   | 'auth_token_missing'
   | 'auth_token_invalid'
+  | 'feature_disabled'
   | 'invalid_json'
   | 'invalid_bson'
   | 'wrong_protocol'
@@ -3205,6 +3244,8 @@ export interface Export3d {
   /** The files that were exported. */
   files: ExportFile[]
 }
+
+export type Export3dFormat = undefined | undefined
 
 export interface ExportFile {
   /** title:String, format:byte, description:The contents of the file, base64 encoded. */
@@ -3708,7 +3749,6 @@ export type Feature =
   | 'hosted_mcp'
   | 'org_dataset_cloud_projects'
   | 'org_dataset_reference_files'
-  | 'kcl_cek_executor'
   | 'redirect_to_govcloud'
   | 'require_saml_auth'
   | 'local_dev'
@@ -3724,6 +3764,7 @@ export type Feature =
   | 'plugins'
   | 'proprietary_to_kcl_conversion_beta'
   | 'sketch_experimental_features'
+  | 'solidworks_export'
   | 'zookeeper_pro_mode'
   | 'zookeeper_ultra_mode'
   | 'zookeeper_client_commands'
@@ -4771,6 +4812,17 @@ export interface KclCodeCompletionRequest {
 
 export interface KclCodeCompletionResponse {
   completions: string[]
+}
+
+export type KclExportFormat = {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Fallback unit for source without an explicit default length unit."
+   * }
+   */
+  default_length_unit?: UnitLength
+  type: 'sldprt'
 }
 
 export interface KclFile {
@@ -6455,11 +6507,11 @@ export type ModelingCmd =
        */
       entity_ids: string[]
       /** The file format to export to. */
-      format: OutputFormat3d
+      format: Export3dFormat
       /**
        * {
        *   "nullable": true,
-       *   "description": "KCL source to embed in formats that support source metadata."
+       *   "description": "KCL source to embed or use for native exports. Required for native KCL formats."
        * }
        */
       kcl_source?: KclProject
@@ -7241,6 +7293,42 @@ export type ModelingCmd =
       type: 'project_points_to_plane'
       /** If true: the projected points are returned in the plane_id's coordinate sysetm. else: the projected points are returned in the world coordinate system. */
       use_plane_coords: boolean
+    }
+  | {
+      /** Model-space projection frame. Sheet placement and drawing scale are client concerns. */
+      frame: PlanarFrame
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Hidden-line inclusion mode. If omitted, hidden curves are included."
+       * }
+       */
+      hidden_lines?: ProjectionHiddenLineMode
+      /**
+       * {
+       *   "format": "uuid",
+       *   "description": "UUID of the BREP body to project. Other scene bodies do not occlude it."
+       * }
+       */
+      object_id: string
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uint32",
+       *   "minimum": 2,
+       *   "description": "Silhouette sampling resolution. Must be at least 2; defaults to 19."
+       * }
+       */
+      resolution?: number
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "double",
+       *   "description": "Positive finite geometric tolerance in millimeters. Defaults to 0.00001."
+       * }
+       */
+      tolerance?: number
+      type: 'compute_orthographic_projection'
     }
   | {
       /** What image format to return. */
@@ -9116,6 +9204,15 @@ export type OkModelingCmdResponse =
   | {
       /**
        * {
+       *   "$ref": "#/components/schemas/ComputeOrthographicProjection"
+       * }
+       */
+      data: ComputeOrthographicProjection
+      type: 'compute_orthographic_projection'
+    }
+  | {
+      /**
+       * {
        *   "$ref": "#/components/schemas/CurveGetType"
        * }
        */
@@ -10399,6 +10496,13 @@ export type OutputFormat3d =
       created?: string
       /** Specifies which kind of FBX will be exported. */
       storage: FbxStorage
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Settings used when generating a mesh from CAD surfaces."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'fbx'
     }
   | {
@@ -10427,6 +10531,13 @@ export type OutputFormat3d =
        * }
        */
       storage?: GltfStorage
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Tessellation to use when this export needs to generate a display mesh."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'gltf'
       /** Named views in the scene. */
       views?: { [key: string]: NamedView }
@@ -10438,6 +10549,13 @@ Defaults to the [KittyCAD co-ordinate system].
 
 [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html */
       coords: System
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Settings used when generating a mesh from CAD surfaces."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'obj'
       /** Export length unit.
 
@@ -10455,6 +10573,13 @@ Defaults to the [KittyCAD co-ordinate system].
       selection: Selection
       /** The storage for the output PLY file. */
       storage: PlyStorage
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Settings used when generating a mesh from CAD surfaces."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'ply'
       /** Export length unit.
 
@@ -10506,6 +10631,13 @@ Defaults to the [KittyCAD co-ordinate system].
       selection: Selection
       /** Export storage. */
       storage: StlStorage
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Settings used when generating a mesh from CAD surfaces."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'stl'
       /** Export length unit.
 
@@ -10717,12 +10849,19 @@ export interface PaymentMethodCardChecks {
 }
 
 export interface PaymentMethodResultsPage {
-  /** list of items on this page of results */
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "The valid default card's ID when the first page was fetched, or null if none."
+   * }
+   */
+  default_payment_method_id?: string
+  /** List of items on this page of results. */
   items: PaymentMethod[]
   /**
    * {
    *   "nullable": true,
-   *   "description": "token used to fetch the next page of results (if any)"
+   *   "description": "Token used to fetch the next page of results (if any)."
    * }
    */
   next_page?: string
@@ -10761,6 +10900,15 @@ export interface PlanStep {
   edit_instructions: string
   /** The file path it's editing. */
   filepath_to_edit: string
+}
+
+export interface PlanarFrame {
+  /** Finite origin in the session's current length unit. */
+  origin: Point3d
+  /** Dimensionless unit vector for the frame's positive X direction. */
+  x_axis: Point3d
+  /** Dimensionless unit vector for the frame's positive Y direction. */
+  y_axis: Point3d
 }
 
 export interface PlaneIntersectAndProject {
@@ -11277,6 +11425,150 @@ export interface ProjectVersionSummaryResponseResultsPage {
 }
 
 export type Projection = { type: 'orthographic' } | { type: 'perspective' }
+
+export interface ProjectionCurve {
+  /** Bounded 2D geometry. */
+  geometry: ProjectionCurveGeometry
+  /**
+   * {
+   *   "format": "uint32",
+   *   "minimum": 0,
+   *   "description": "Index of the split segment within its source section or silhouette. Response-local only; clients can use array positions for picking IDs."
+   * }
+   */
+  segment_index: number
+  /** Source topology/provenance. */
+  source: ProjectionCurveSource
+  /** Visible or hidden line classification. */
+  visibility: ProjectionCurveVisibility
+}
+
+export type ProjectionCurveGeometry =
+  | {
+      /** End point in local 2D coordinates. */
+      end: Point2d
+      /** Start point in local 2D coordinates. */
+      start: Point2d
+      type: 'line'
+    }
+  | {
+      /**
+       * {
+       *   "format": "double",
+       *   "description": "End angle in radians measured from local +X towards +Y."
+       * }
+       */
+      end_angle: number
+      /** Arc center in local 2D coordinates. */
+      origin: Point2d
+      /**
+       * {
+       *   "format": "double",
+       *   "description": "Positive arc radius in the same length unit as the center."
+       * }
+       */
+      radius: number
+      /**
+       * {
+       *   "format": "double",
+       *   "description": "Start angle in radians measured from local +X towards +Y."
+       * }
+       */
+      start_angle: number
+      type: 'circular_arc'
+      /**
+       * {
+       *   "default": "counterclockwise",
+       *   "description": "Direction of traversal from start_angle to end_angle. Defaults to counterclockwise. A full circle has an angular sweep of 2 pi; equal angles mean zero sweep."
+       * }
+       */
+      winding?: Winding
+    }
+  | {
+      /** Non-homogeneous control points in local 2D coordinates. */
+      control_points: Point2d[]
+      /**
+       * {
+       *   "format": "double"
+       * }
+       */
+      knot_vector: number[]
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "NURBS order (degree + 1), at least 2 and at most the control point count."
+       * }
+       */
+      order: number
+      type: 'nurbs'
+      /**
+       * {
+       *   "format": "double"
+       * }
+       */
+      weights?: number[]
+    }
+
+export type ProjectionCurveSource =
+  | {
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uuid",
+       *   "description": "Source edge UUID when available in the current execution."
+       * }
+       */
+      edge_id?: string
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "Source edge index on the requested body; always available."
+       * }
+       */
+      edge_index: number
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "Section of this edge split where it crosses the view tangent condition."
+       * }
+       */
+      section_index: number
+      type: 'edge'
+    }
+  | {
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uuid",
+       *   "description": "Source face UUID when available in the current execution."
+       * }
+       */
+      face_id?: string
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "Source face index on the requested body; always available."
+       * }
+       */
+      face_index: number
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "Distinct silhouette component of this face in this projection."
+       * }
+       */
+      silhouette_index: number
+      type: 'silhouette'
+    }
+
+export type ProjectionCurveVisibility = 'visible' | 'hidden'
+
+export type ProjectionHiddenLineMode = 'visible_only' | 'include_hidden'
 
 export interface PublicEmailMarketingConsentRequest {
   /** format:email, description:The email */
@@ -12134,6 +12426,13 @@ export interface System {
 export interface TakeSnapshot {
   /** title:String, format:byte, description:Contents of the image. */
   contents: string
+}
+
+export type TessellationMode = 'visual' | 'accurate'
+
+export interface TessellationOptions {
+  /** default:accurate, description:Tessellation mode. Defaults to accurate. */
+  mode?: TessellationMode
 }
 
 export type TextToCadModel = 'cad' | 'kcl' | 'kcl_iteration'
@@ -13681,6 +13980,8 @@ export interface WebsiteSupportForm {
   phone?: string
 }
 
+export type Winding = 'counterclockwise' | 'clockwise'
+
 export type WorldCoordinateSystem = 'right_handed_up_z' | 'right_handed_up_y'
 
 export type ZooProductSubscription = {
@@ -14127,6 +14428,8 @@ export interface Models {
   AddressPostalResponse: AddressPostalResponse
   AddressResponse: AddressResponse
   AddressResponseResultsPage: AddressResponseResultsPage
+  AddressVerificationFieldError: AddressVerificationFieldError
+  AddressVerificationResponse: AddressVerificationResponse
   AdjacencyInfo: AdjacencyInfo
   AggregateUsageCollectionThresholdBounds: AggregateUsageCollectionThresholdBounds
   AggregateUsageCollectionThresholdSet: AggregateUsageCollectionThresholdSet
@@ -14205,6 +14508,7 @@ export interface Models {
   ComplementaryEdges: ComplementaryEdges
   ComponentTransform: ComponentTransform
   CompressionType: CompressionType
+  ComputeOrthographicProjection: ComputeOrthographicProjection
   Conversation: Conversation
   ConversationResultsPage: ConversationResultsPage
   ConversionParams: ConversionParams
@@ -14317,6 +14621,7 @@ export interface Models {
   Export: Export
   Export2d: Export2d
   Export3d: Export3d
+  Export3dFormat: Export3dFormat
   ExportFile: ExportFile
   ExtendPath: ExtendPath
   ExtendedUser: ExtendedUser
@@ -14388,6 +14693,7 @@ export interface Models {
   KclCodeCompletionParams: KclCodeCompletionParams
   KclCodeCompletionRequest: KclCodeCompletionRequest
   KclCodeCompletionResponse: KclCodeCompletionResponse
+  KclExportFormat: KclExportFormat
   KclFile: KclFile
   KclMigrationOperation: KclMigrationOperation
   KclMigrationRequest: KclMigrationRequest
@@ -14514,6 +14820,7 @@ export interface Models {
   PhysicalProperties: PhysicalProperties
   PlanInterval: PlanInterval
   PlanStep: PlanStep
+  PlanarFrame: PlanarFrame
   PlaneIntersectAndProject: PlaneIntersectAndProject
   PlaneSetColor: PlaneSetColor
   PlyStorage: PlyStorage
@@ -14548,6 +14855,11 @@ export interface Models {
   ProjectVersionSummaryResponse: ProjectVersionSummaryResponse
   ProjectVersionSummaryResponseResultsPage: ProjectVersionSummaryResponseResultsPage
   Projection: Projection
+  ProjectionCurve: ProjectionCurve
+  ProjectionCurveGeometry: ProjectionCurveGeometry
+  ProjectionCurveSource: ProjectionCurveSource
+  ProjectionCurveVisibility: ProjectionCurveVisibility
+  ProjectionHiddenLineMode: ProjectionHiddenLineMode
   PublicEmailMarketingConsentRequest: PublicEmailMarketingConsentRequest
   PublicMailingListMembershipRequest: PublicMailingListMembershipRequest
   PublicProjectOwnerResponse: PublicProjectOwnerResponse
@@ -14658,6 +14970,8 @@ export interface Models {
   Sweep: Sweep
   System: System
   TakeSnapshot: TakeSnapshot
+  TessellationMode: TessellationMode
+  TessellationOptions: TessellationOptions
   TextToCadModel: TextToCadModel
   TextToCadMultiFileIterationBody: TextToCadMultiFileIterationBody
   TextToCadResponse: TextToCadResponse
@@ -14724,6 +15038,7 @@ export interface Models {
   WebsiteCadUserInfoForm: WebsiteCadUserInfoForm
   WebsiteSalesForm: WebsiteSalesForm
   WebsiteSupportForm: WebsiteSupportForm
+  Winding: Winding
   WorldCoordinateSystem: WorldCoordinateSystem
   ZooProductSubscription: ZooProductSubscription
   ZooProductSubscriptionDowngradeReason: ZooProductSubscriptionDowngradeReason
