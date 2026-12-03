@@ -99,24 +99,32 @@ import create_user_factory_job from './api/factory/create_user_factory_job.js'
 import create_user_factory_job_version from './api/factory/create_user_factory_job_version.js'
 import decline_org_factory_quote from './api/factory/decline_org_factory_quote.js'
 import decline_user_factory_quote from './api/factory/decline_user_factory_quote.js'
+import get_org_factory_invoice from './api/factory/get_org_factory_invoice.js'
 import get_org_factory_job from './api/factory/get_org_factory_job.js'
 import get_org_factory_job_file from './api/factory/get_org_factory_job_file.js'
 import get_org_factory_job_thumbnail from './api/factory/get_org_factory_job_thumbnail.js'
 import get_org_factory_quote from './api/factory/get_org_factory_quote.js'
 import get_user_factory_finishes from './api/factory/get_user_factory_finishes.js'
+import get_user_factory_invoice from './api/factory/get_user_factory_invoice.js'
 import get_user_factory_job from './api/factory/get_user_factory_job.js'
 import get_user_factory_job_file from './api/factory/get_user_factory_job_file.js'
 import get_user_factory_job_thumbnail from './api/factory/get_user_factory_job_thumbnail.js'
 import get_user_factory_materials from './api/factory/get_user_factory_materials.js'
 import get_user_factory_quote from './api/factory/get_user_factory_quote.js'
+import list_org_factory_invoices from './api/factory/list_org_factory_invoices.js'
 import list_org_factory_job_versions from './api/factory/list_org_factory_job_versions.js'
 import list_org_factory_jobs from './api/factory/list_org_factory_jobs.js'
+import list_user_factory_invoices from './api/factory/list_user_factory_invoices.js'
 import list_user_factory_job_versions from './api/factory/list_user_factory_job_versions.js'
 import list_user_factory_jobs from './api/factory/list_user_factory_jobs.js'
+import pay_org_factory_quote from './api/factory/pay_org_factory_quote.js'
+import pay_user_factory_quote from './api/factory/pay_user_factory_quote.js'
 import { get_user_factory_finishes_pager } from './api/factory/get_user_factory_finishes.js'
 import { get_user_factory_materials_pager } from './api/factory/get_user_factory_materials.js'
+import { list_org_factory_invoices_pager } from './api/factory/list_org_factory_invoices.js'
 import { list_org_factory_job_versions_pager } from './api/factory/list_org_factory_job_versions.js'
 import { list_org_factory_jobs_pager } from './api/factory/list_org_factory_jobs.js'
+import { list_user_factory_invoices_pager } from './api/factory/list_user_factory_invoices.js'
 import { list_user_factory_job_versions_pager } from './api/factory/list_user_factory_job_versions.js'
 import { list_user_factory_jobs_pager } from './api/factory/list_user_factory_jobs.js'
 export const factory = {
@@ -129,26 +137,34 @@ export const factory = {
   create_user_factory_job_version,
   decline_org_factory_quote,
   decline_user_factory_quote,
+  get_org_factory_invoice,
   get_org_factory_job,
   get_org_factory_job_file,
   get_org_factory_job_thumbnail,
   get_org_factory_quote,
   get_user_factory_finishes,
   get_user_factory_finishes_pager,
+  get_user_factory_invoice,
   get_user_factory_job,
   get_user_factory_job_file,
   get_user_factory_job_thumbnail,
   get_user_factory_materials,
   get_user_factory_materials_pager,
   get_user_factory_quote,
+  list_org_factory_invoices,
+  list_org_factory_invoices_pager,
   list_org_factory_job_versions,
   list_org_factory_job_versions_pager,
   list_org_factory_jobs,
   list_org_factory_jobs_pager,
+  list_user_factory_invoices,
+  list_user_factory_invoices_pager,
   list_user_factory_job_versions,
   list_user_factory_job_versions_pager,
   list_user_factory_jobs,
   list_user_factory_jobs_pager,
+  pay_org_factory_quote,
+  pay_user_factory_quote,
 }
 
 import create_file_bounding_box from './api/file/create_file_bounding_box.js'
@@ -854,7 +870,12 @@ export type {
   FactoryCustomerJobVersion,
   FactoryCustomerJobVersionResultsPage,
   FactoryCustomerQuote,
+  FactoryInvoiceDocument,
+  FactoryInvoiceLine,
+  FactoryInvoiceSummary,
+  FactoryInvoiceSummaryResultsPage,
   FactoryJobResponse,
+  FactoryPaymentAuthorization,
   FactoryQuoteAcceptance,
   FactoryQuoteDetail,
   FactoryQuotePreview,
@@ -1074,6 +1095,8 @@ export type {
   PublicProjectResponse,
   PublicProjectResponseResultsPage,
   PublicProjectVoteResponse,
+  PurchaseOutcome,
+  PurchaseStatus,
   QueryEntityType,
   QueryEntityTypeWithPoint,
   RawFile,
