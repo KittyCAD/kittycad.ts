@@ -15,7 +15,7 @@ interface AcceptOrgFactoryQuoteInput {
 type AcceptOrgFactoryQuoteReturn = FactoryQuoteAcceptance
 
 /**
- * Accept your organization's current Factory quote and charge its default card. Requires organization membership.
+ * Recover an already-paid legacy Factory invoice for your organization.
  *
  * Tags: factory
  *

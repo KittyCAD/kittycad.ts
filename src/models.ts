@@ -336,6 +336,20 @@ export interface AnnotationBasicDimension {
   /**
    * {
    *   "nullable": true,
+   *   "description": "Prefix text which will appear before the basic dimension (a newline can be used to position text above)"
+   * }
+   */
+  prefix?: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Suffix text which will appear after the basic dimension (a newline can be used to position text below)"
+   * }
+   */
+  suffix?: string
+  /**
+   * {
+   *   "nullable": true,
    *   "description": "Edge reference to use to measure the dimension to If both `to_entity_id` and `to_edge_reference` are provided, `to_edge_reference` takes precedence. Note - If no \"to\" entity is provided, then a single leader is used to annotate the dimension."
    * }
    */
@@ -435,14 +449,14 @@ export interface AnnotationFeatureControl {
   /**
    * {
    *   "nullable": true,
-   *   "description": "Prefix text which will appear before the basic dimension"
+   *   "description": "Prefix text which will appear before the basic dimension (a newline can be used to position text above)"
    * }
    */
   prefix?: string
   /**
    * {
    *   "nullable": true,
-   *   "description": "Suffix text which will appear after the basic dimension"
+   *   "description": "Suffix text which will appear after the basic dimension (a newline can be used to position text below)"
    * }
    */
   suffix?: string
@@ -529,6 +543,13 @@ export interface AnnotationMbdBasicDimension {
    * }
    */
   dimension?: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "If provided, all content within the basic dimension is overridden by the given text."
+   * }
+   */
+  override_text?: string
   /**
    * {
    *   "nullable": true,
@@ -3661,6 +3682,67 @@ export interface FactoryCustomerQuote {
   total_before_tax_cents: number
 }
 
+export interface FactoryInvoiceDocument {
+  /** Invoice identity and totals. */
+  invoice: FactoryInvoiceSummary
+  /** Manufacturing and shipping charges in invoice order. */
+  lines: FactoryInvoiceLine[]
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Stripe receipt for the card charge, when available."
+   * }
+   */
+  receipt_url?: string
+}
+
+export interface FactoryInvoiceLine {
+  /** format:int64, description:Charge before credits and tax, in cents. */
+  amount_cents: number
+  /** Customer-visible line description. */
+  description: string
+}
+
+export interface FactoryInvoiceSummary {
+  /** format:int64, description:Zoo credits applied to this purchase. */
+  credits_applied_cents: number
+  /** Currency of the invoice. */
+  currency: string
+  /** Zoo billing invoice ID. */
+  id: Uuid
+  /** title:DateTime, format:date-time, description:When Zoo issued the paid invoice. */
+  issued_at: string
+  /** Manufacturing job covered by this invoice. */
+  job_id: Uuid
+  /** Invoice number assigned at settlement. */
+  number: string
+  /** Purchased offer. */
+  quote_id: Uuid
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Manufacturing and shipping before credits and tax."
+   * }
+   */
+  subtotal_cents: number
+  /** format:int64, description:Tax assessed by Stripe Tax. */
+  tax_cents: number
+  /** format:int64, description:Amount paid after credits and tax. */
+  total_cents: number
+}
+
+export interface FactoryInvoiceSummaryResultsPage {
+  /** list of items on this page of results */
+  items: FactoryInvoiceSummary[]
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "token used to fetch the next page of results (if any)"
+   * }
+   */
+  next_page?: string
+}
+
 export interface FactoryJobResponse {
   /**
    * {
@@ -3675,6 +3757,34 @@ export interface FactoryJobResponse {
   status: string
 }
 
+export interface FactoryPaymentAuthorization {
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Exact final USD amount shown on the payment button."
+   * }
+   */
+  authorized_amount_cents: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Exact default card shown to the buyer. Omitted if no card is charged."
+   * }
+   */
+  expected_payment_method_id?: string
+  /** Reuse this identity for every retry and any card authentication. */
+  payment_attempt_id: Uuid
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Frozen tax calculation displayed in the quote. Omitted for a fully funded order."
+   * }
+   */
+  tax_calculation_id?: string
+  /** Apply the selected Zoo wallet credits. */
+  use_credits: boolean
+}
+
 export interface FactoryQuoteAcceptance {
   /** The ordinary paid billing invoice, including its hosted page and PDF links. */
   invoice: Invoice
@@ -3683,6 +3793,27 @@ export interface FactoryQuoteAcceptance {
 }
 
 export interface FactoryQuoteDetail {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "The owning account's actual default card, when one is available."
+   * }
+   */
+  default_payment_method?: PaymentMethod
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Existing unpaid Stripe invoice for a purchase that predates Zoo Factory invoices."
+   * }
+   */
+  legacy_invoice?: Invoice
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Terms of a purchase already started, including from another browser."
+   * }
+   */
+  payment_attempt?: FactoryPaymentAuthorization
   /** Shipping, tax, credits, and cash due for the selected payment attempt. */
   pricing: FactoryQuotePreview
   /** The customer-visible offer, excluding internal costs and worksheet notes. */
@@ -3716,6 +3847,13 @@ export interface FactoryQuotePreview {
   shipping_cents: number
   /** format:int64, description:Manufacturing price before shipping and tax. */
   subtotal_cents: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Stripe Tax calculation for this exact checkout. Fully funded purchases have none."
+   * }
+   */
+  tax_calculation_id?: string
   /** format:int64, description:Tax calculated by Stripe. */
   tax_cents: number
   /** format:int64, description:Manufacturing, shipping, and tax combined. */
@@ -5300,6 +5438,11 @@ export type MlCopilotClientMessage =
       type: 'fetch_attachments'
     }
   | {
+      /** Stable logical attachment UUID. */
+      attachment_id: Uuid
+      type: 'fetch_attachment_by_id'
+    }
+  | {
       /** The content of the system message. */
       command: MlCopilotSystemCommand
       type: 'system'
@@ -5770,7 +5913,32 @@ export type MlCopilotServerMessage =
       }
     }
   | {
+      attachment_by_id: {
+        /** Logical UUID from the request. */
+        attachment_id: Uuid
+        /** Fetched attachment. */
+        file: MlCopilotFile
+        /** Authoritative role of the persisted message. */
+        role: MlMessageRole
+      }
+    }
+  | {
+      attachment_by_id_error: {
+        /** Logical UUID from the request. */
+        attachment_id: Uuid
+        /** Client-readable error detail. */
+        detail: string
+      }
+    }
+  | {
       replay_page: {
+        /**
+         * {
+         *   "nullable": true,
+         *   "description": "Logical UUID strings mapped to positional references verified for this page. Present only for opted-in clients. Unlisted attachments still use positional fetch."
+         * }
+         */
+        attachment_ids?: { [key: string]: AttachmentRef }
         /** Conversation whose history this page belongs to. */
         conversation_id: Uuid
         messages: /**
@@ -11630,6 +11798,29 @@ export interface PublicProjectVoteResponse {
   liked: boolean
 }
 
+export interface PurchaseOutcome {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Authentication details for this card, present only while action is required."
+   * }
+   */
+  client_secret?: string
+  /** format:int64, description:Total Zoo credits applied, in USD cents. */
+  credits_cents: number
+  /** Stable purchase identity shared with the Zoo invoice. */
+  payment_attempt_id: Uuid
+  /** Current payment state. */
+  status: PurchaseStatus
+}
+
+export type PurchaseStatus =
+  | 'requires_review'
+  | 'paid'
+  | 'requires_action'
+  | 'processing'
+  | 'declined'
+
 export interface QueryEntityType {
   /** How to reference the provided entity using face ids. */
   reference: EntityReference
@@ -14646,7 +14837,12 @@ export interface Models {
   FactoryCustomerJobVersion: FactoryCustomerJobVersion
   FactoryCustomerJobVersionResultsPage: FactoryCustomerJobVersionResultsPage
   FactoryCustomerQuote: FactoryCustomerQuote
+  FactoryInvoiceDocument: FactoryInvoiceDocument
+  FactoryInvoiceLine: FactoryInvoiceLine
+  FactoryInvoiceSummary: FactoryInvoiceSummary
+  FactoryInvoiceSummaryResultsPage: FactoryInvoiceSummaryResultsPage
   FactoryJobResponse: FactoryJobResponse
+  FactoryPaymentAuthorization: FactoryPaymentAuthorization
   FactoryQuoteAcceptance: FactoryQuoteAcceptance
   FactoryQuoteDetail: FactoryQuoteDetail
   FactoryQuotePreview: FactoryQuotePreview
@@ -14866,6 +15062,8 @@ export interface Models {
   PublicProjectResponse: PublicProjectResponse
   PublicProjectResponseResultsPage: PublicProjectResponseResultsPage
   PublicProjectVoteResponse: PublicProjectVoteResponse
+  PurchaseOutcome: PurchaseOutcome
+  PurchaseStatus: PurchaseStatus
   QueryEntityType: QueryEntityType
   QueryEntityTypeWithPoint: QueryEntityTypeWithPoint
   RawFile: RawFile

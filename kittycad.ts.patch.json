@@ -593,6 +593,14 @@
   },
   {
     "op": "add",
+    "path": "/paths/~1user~1factory~1jobs~1{job_id}~1quotes~1{quote_id}~1pay/post/x-typescript",
+    "value": {
+      "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.pay_user_factory_quote({\n        job_id: '00000000-0000-0000-0000-000000000000',\n        quote_id: '00000000-0000-0000-0000-000000000000',\n        body: {\n            authorized_amount_cents: 7,\n            expected_payment_method_id:\n                'Exact default card shown to the buyer. Omitted if no card is charged.',\n            payment_attempt_id: 'A UUID usually v4 or v7',\n            tax_calculation_id:\n                'Frozen tax calculation displayed in the quote. Omitted for a fully funded order.',\n            use_credits: true,\n        },\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
+      "libDocsLink": ""
+    }
+  },
+  {
+    "op": "add",
     "path": "/paths/~1user~1factory~1jobs~1{job_id}~1quotes~1{quote_id}~1decline/post/x-typescript",
     "value": {
       "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.decline_user_factory_quote({\n        job_id: '00000000-0000-0000-0000-000000000000',\n        quote_id: '00000000-0000-0000-0000-000000000000',\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
@@ -612,6 +620,14 @@
     "path": "/paths/~1user~1factory~1jobs~1{job_id}~1quotes~1{quote_id}/get/x-typescript",
     "value": {
       "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.get_user_factory_quote({\n        job_id: '00000000-0000-0000-0000-000000000000',\n        quote_id: '00000000-0000-0000-0000-000000000000',\n        payment_attempt_id: '00000000-0000-0000-0000-000000000000',\n        use_credits: true,\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
+      "libDocsLink": ""
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1factory~1jobs~1{job_id}~1invoice/get/x-typescript",
+    "value": {
+      "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.get_user_factory_invoice({\n        job_id: '00000000-0000-0000-0000-000000000000',\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
       "libDocsLink": ""
     }
   },
@@ -652,6 +668,14 @@
     "path": "/paths/~1user~1factory~1jobs/get/x-typescript",
     "value": {
       "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.list_user_factory_jobs({\n        limit: 7,\n        page_token: 'string',\n        sort_by: 'created_at_ascending',\n        client,\n    })\n}\n\n// Pagination example (not executed in tests; for docs only)\nexport async function example_pager() {\n    const pager = factory.list_user_factory_jobs_pager({\n        limit: 7,\n        page_token: 'string',\n        sort_by: 'created_at_ascending',\n        client,\n    })\n    let total = 0\n    // Pull up to two pages just to illustrate usage\n    for (let i = 0; i < 2 && pager.hasNext(); i++) {\n        const items = await pager.next()\n        total += items.length\n    }\n    return total\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
+      "libDocsLink": ""
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1factory~1invoices/get/x-typescript",
+    "value": {
+      "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.list_user_factory_invoices({\n        limit: 7,\n        page_token: 'string',\n        client,\n    })\n}\n\n// Pagination example (not executed in tests; for docs only)\nexport async function example_pager() {\n    const pager = factory.list_user_factory_invoices_pager({\n        limit: 7,\n        page_token: 'string',\n        client,\n    })\n    let total = 0\n    // Pull up to two pages just to illustrate usage\n    for (let i = 0; i < 2 && pager.hasNext(); i++) {\n        const items = await pager.next()\n        total += items.length\n    }\n    return total\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
       "libDocsLink": ""
     }
   },
@@ -1377,6 +1401,14 @@
   },
   {
     "op": "add",
+    "path": "/paths/~1org~1factory~1jobs~1{job_id}~1quotes~1{quote_id}~1pay/post/x-typescript",
+    "value": {
+      "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.pay_org_factory_quote({\n        job_id: '00000000-0000-0000-0000-000000000000',\n        quote_id: '00000000-0000-0000-0000-000000000000',\n        body: {\n            authorized_amount_cents: 7,\n            expected_payment_method_id:\n                'Exact default card shown to the buyer. Omitted if no card is charged.',\n            payment_attempt_id: 'A UUID usually v4 or v7',\n            tax_calculation_id:\n                'Frozen tax calculation displayed in the quote. Omitted for a fully funded order.',\n            use_credits: true,\n        },\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
+      "libDocsLink": ""
+    }
+  },
+  {
+    "op": "add",
     "path": "/paths/~1org~1factory~1jobs~1{job_id}~1quotes~1{quote_id}~1decline/post/x-typescript",
     "value": {
       "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.decline_org_factory_quote({\n        job_id: '00000000-0000-0000-0000-000000000000',\n        quote_id: '00000000-0000-0000-0000-000000000000',\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
@@ -1396,6 +1428,14 @@
     "path": "/paths/~1org~1factory~1jobs~1{job_id}~1quotes~1{quote_id}/get/x-typescript",
     "value": {
       "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.get_org_factory_quote({\n        job_id: '00000000-0000-0000-0000-000000000000',\n        quote_id: '00000000-0000-0000-0000-000000000000',\n        payment_attempt_id: '00000000-0000-0000-0000-000000000000',\n        use_credits: true,\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
+      "libDocsLink": ""
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1org~1factory~1jobs~1{job_id}~1invoice/get/x-typescript",
+    "value": {
+      "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.get_org_factory_invoice({\n        job_id: '00000000-0000-0000-0000-000000000000',\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
       "libDocsLink": ""
     }
   },
@@ -1428,6 +1468,14 @@
     "path": "/paths/~1org~1factory~1jobs/get/x-typescript",
     "value": {
       "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.list_org_factory_jobs({\n        limit: 7,\n        page_token: 'string',\n        sort_by: 'created_at_ascending',\n        client,\n    })\n}\n\n// Pagination example (not executed in tests; for docs only)\nexport async function example_pager() {\n    const pager = factory.list_org_factory_jobs_pager({\n        limit: 7,\n        page_token: 'string',\n        sort_by: 'created_at_ascending',\n        client,\n    })\n    let total = 0\n    // Pull up to two pages just to illustrate usage\n    for (let i = 0; i < 2 && pager.hasNext(); i++) {\n        const items = await pager.next()\n        total += items.length\n    }\n    return total\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
+      "libDocsLink": ""
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1org~1factory~1invoices/get/x-typescript",
+    "value": {
+      "example": "import { factory, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await factory.list_org_factory_invoices({\n        limit: 7,\n        page_token: 'string',\n        client,\n    })\n}\n\n// Pagination example (not executed in tests; for docs only)\nexport async function example_pager() {\n    const pager = factory.list_org_factory_invoices_pager({\n        limit: 7,\n        page_token: 'string',\n        client,\n    })\n    let total = 0\n    // Pull up to two pages just to illustrate usage\n    for (let i = 0; i < 2 && pager.hasNext(); i++) {\n        const items = await pager.next()\n        total += items.length\n    }\n    return total\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
       "libDocsLink": ""
     }
   },
