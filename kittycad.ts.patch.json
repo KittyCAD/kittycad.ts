@@ -331,7 +331,7 @@
     "op": "add",
     "path": "/paths/~1user~1project-libraries~1{id}/patch/x-typescript",
     "value": {
-      "example": "import { projects, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await projects.rename_project_library({\n        id: '00000000-0000-0000-0000-000000000000',\n        body: {\n            expected_revision: 'Revision returned by the last library read.',\n            name: 'New display name.',\n        },\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
+      "example": "import { projects, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await projects.rename_project_library({\n        id: '00000000-0000-0000-0000-000000000000',\n        body: {\n            description:\n                'Markdown description. Omit to keep the current value or send null to clear it.',\n            expected_revision: 'Revision returned by the last library read.',\n            name: 'New display name. Omit to keep the current name.',\n        },\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
       "libDocsLink": ""
     }
   },
@@ -347,7 +347,7 @@
     "op": "add",
     "path": "/paths/~1user~1project-libraries/post/x-typescript",
     "value": {
-      "example": "import { projects, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await projects.create_project_library({\n        body: {\n            name: 'Display name for the library.',\n            scope: 'personal',\n            source: 'zds',\n        },\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
+      "example": "import { projects, Client, ApiError } from '@kittycad/lib'\n\nconst client = new Client()\n\nasync function example() {\n    const response = await projects.create_project_library({\n        body: {\n            description: 'Optional description in Markdown.',\n            name: 'Display name for the library.',\n            scope: 'personal',\n            source: 'zds',\n        },\n        client,\n    })\n}\n\n// Error handling\ntry {\n    const res = await example()\n} catch (e) {\n    if (e instanceof ApiError) {\n        console.error('status', e.status, 'code', e.body?.error_code)\n        console.error('message', e.body?.message)\n        console.error('request_id', e.body?.request_id)\n    } else {\n        throw e\n    }\n}\n",
       "libDocsLink": ""
     }
   },
