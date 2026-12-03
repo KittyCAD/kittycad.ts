@@ -34779,8 +34779,8 @@
         "tags": [
           "projects"
         ],
-        "summary": "Rename a library owned by the user or their active organization.",
-        "description": "Send JSON containing `name` and `expected_revision`, using the library's `revision` from the last library list response. The personal owner or an admin of the active organization can rename the library. Names follow the same validation and uniqueness rules as library creation.\n\nHTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Renaming keeps the library ID, ownership, and project assignments unchanged.\n\nRenaming doesn't change the library's source.",
+        "summary": "Update a library owned by the user or their active organization.",
+        "description": "Send `expected_revision` from the last library response and at least one of `name` or `description`. Send a Markdown string to set the description, or `null` to clear it. Omitted fields retain their existing values. The personal owner or an admin of the active organization can update the library. Names follow the same validation and uniqueness rules as library creation.\n\nHTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Updating keeps the library ID, ownership, and project assignments unchanged.\n\nUpdating doesn't change the library's source.",
         "operationId": "rename_project_library",
         "parameters": [
           {
@@ -46155,6 +46155,11 @@
         "description": "Request to create a cloud project library.",
         "type": "object",
         "properties": {
+          "description": {
+            "nullable": true,
+            "description": "Optional description in Markdown.",
+            "type": "string"
+          },
           "name": {
             "description": "Display name for the library.",
             "type": "string"
@@ -68832,7 +68837,7 @@
         "type": "object",
         "properties": {
           "can_manage": {
-            "description": "Whether the caller may rename or delete this library.",
+            "description": "Whether the caller may update or delete this library.",
             "type": "boolean"
           },
           "created_at": {
@@ -68840,6 +68845,11 @@
             "description": "When the library was created.",
             "type": "string",
             "format": "date-time"
+          },
+          "description": {
+            "nullable": true,
+            "description": "Description in Markdown, if set.",
+            "type": "string"
           },
           "id": {
             "description": "Unique library identifier.",
@@ -68863,7 +68873,7 @@
             ]
           },
           "revision": {
-            "description": "Opaque revision token required when renaming or deleting the library.",
+            "description": "Opaque revision token required when updating or deleting the library.",
             "type": "string"
           },
           "source": {
@@ -70586,21 +70596,26 @@
         "type": "object"
       },
       "RenameProjectLibraryRequest": {
-        "description": "Request to rename a cloud project library.",
+        "description": "Request to update a cloud project library.",
         "type": "object",
         "properties": {
+          "description": {
+            "nullable": true,
+            "description": "Markdown description. Omit to keep the current value or send null to clear it.",
+            "type": "string"
+          },
           "expected_revision": {
             "description": "Revision returned by the last library read.",
             "type": "string"
           },
           "name": {
-            "description": "New display name.",
+            "nullable": true,
+            "description": "New display name. Omit to keep the current name.",
             "type": "string"
           }
         },
         "required": [
-          "expected_revision",
-          "name"
+          "expected_revision"
         ]
       },
       "Revolve": {
