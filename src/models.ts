@@ -2148,7 +2148,7 @@ export interface CreatePlanarSurface {
 
 export interface CreateProjectLibraryRequest {
   /** nullable:true, description:Optional description in Markdown. */
-  description?: string
+  description?: string | null
   /** Display name for the library. */
   name: string
   /** Whether the library belongs to the user or their active organization. */
@@ -11287,7 +11287,7 @@ export interface ProjectLibraryResponse {
   /** title:DateTime, format:date-time, description:When the library was created. */
   created_at: string
   /** nullable:true, description:Description in Markdown, if set. */
-  description?: string
+  description?: string | null
   /** Unique library identifier. */
   id: Uuid
   /** Display name, preserving the owner's capitalization. */
@@ -11987,7 +11987,7 @@ export interface RenameProjectLibraryRequest {
    *   "description": "Markdown description. Omit to keep the current value or send null to clear it."
    * }
    */
-  description?: string
+  description?: string | null
   /** Revision returned by the last library read. */
   expected_revision: string
   /** nullable:true, description:New display name. Omit to keep the current name. */
