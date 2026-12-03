@@ -16,13 +16,13 @@ interface RenameProjectLibraryInput {
 type RenameProjectLibraryReturn = ProjectLibraryResponse
 
 /**
- * Rename a library owned by the user or their active organization.
+ * Update a library owned by the user or their active organization.
  *
- * Send JSON containing `name` and `expected_revision`, using the library's `revision` from the last library list response. The personal owner or an admin of the active organization can rename the library. Names follow the same validation and uniqueness rules as library creation.
+ * Send `expected_revision` from the last library response and at least one of `name` or `description`. Send a Markdown string to set the description, or `null` to clear it. Omitted fields retain their existing values. The personal owner or an admin of the active organization can update the library. Names follow the same validation and uniqueness rules as library creation.
  *
- * HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Renaming keeps the library ID, ownership, and project assignments unchanged.
+ * HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Updating keeps the library ID, ownership, and project assignments unchanged.
  *
- * Renaming doesn't change the library's source.
+ * Updating doesn't change the library's source.
  *
  * Tags: projects
  *

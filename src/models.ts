@@ -2147,6 +2147,8 @@ export interface CreatePlanarSurface {
 }
 
 export interface CreateProjectLibraryRequest {
+  /** nullable:true, description:Optional description in Markdown. */
+  description?: string
   /** Display name for the library. */
   name: string
   /** Whether the library belongs to the user or their active organization. */
@@ -11280,17 +11282,19 @@ export interface ProjectFileResponse {
 }
 
 export interface ProjectLibraryResponse {
-  /** Whether the caller may rename or delete this library. */
+  /** Whether the caller may update or delete this library. */
   can_manage: boolean
   /** title:DateTime, format:date-time, description:When the library was created. */
   created_at: string
+  /** nullable:true, description:Description in Markdown, if set. */
+  description?: string
   /** Unique library identifier. */
   id: Uuid
   /** Display name, preserving the owner's capitalization. */
   name: string
   /** nullable:true, description:Organization owner; null for a personal library. */
   org_id?: Uuid
-  /** Opaque revision token required when renaming or deleting the library. */
+  /** Opaque revision token required when updating or deleting the library. */
   revision: string
   /** Application that created the library. Cannot be changed after creation. */
   source: KclProjectLibrarySource
@@ -11977,10 +11981,17 @@ export type RelativeTo = 'sketch_plane' | 'trajectory_curve'
 export interface RemoveSceneObjects {} /* Empty object */
 
 export interface RenameProjectLibraryRequest {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Markdown description. Omit to keep the current value or send null to clear it."
+   * }
+   */
+  description?: string
   /** Revision returned by the last library read. */
   expected_revision: string
-  /** New display name. */
-  name: string
+  /** nullable:true, description:New display name. Omit to keep the current name. */
+  name?: string
 }
 
 export interface Revolve {
