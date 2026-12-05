@@ -838,6 +838,113 @@ export interface ApiError {
   message: string
 }
 
+export type ApiEvent =
+  | {
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Changed and removed files, or null when a full manifest refresh is needed."
+       * }
+       */
+      changes?: ProjectFileChange[]
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uuid",
+       *   "description": "Version used as the base for the changes, absent on creation."
+       * }
+       */
+      parent_revision?: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      revision: Uuid
+      type: 'project_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_metadata_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_access_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_deleted'
+    }
+
 export interface ApiToken {
   /** title:DateTime, format:date-time, description:The date and time the API token was created. */
   created_at: string
@@ -1911,11 +2018,7 @@ export interface ClosestEdge {
 export type CodeLanguage = 'go' | 'python' | 'node'
 
 export type CodeOption =
-  /** `CodeOption`
-
-<details><summary>JSON schema</summary>
-
-```json { "type": "string", "enum": [ "parse", "mock_execute", "execute" ] } ``` </details> */
+  /** `CodeOption` */
   'parse' | 'mock_execute' | 'execute'
 
 export interface CodeOutput {
@@ -3887,7 +3990,6 @@ export type Feature =
   | 'email_with_s_e_s'
   | 'execution_jobs'
   | 'hosted_mcp'
-  | 'org_dataset_cloud_projects'
   | 'org_dataset_reference_files'
   | 'redirect_to_govcloud'
   | 'require_saml_auth'
@@ -11255,6 +11357,26 @@ export interface ProjectEntityToPlane {
   projected_points: Point3d[]
 }
 
+export interface ProjectFileChange {
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "uuid",
+   *   "description": "File ID in the saved version. Null means the path was removed."
+   * }
+   */
+  file_id?: string
+  /** Relative file path in the project. */
+  relative_path: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Hex-encoded SHA-256 of the new contents, when known."
+   * }
+   */
+  sha256?: string
+}
+
 export interface ProjectFileResponse {
   /** format:int64, description:File size in bytes. */
   byte_size: number
@@ -14658,6 +14780,7 @@ export interface Models {
   ApiCallWithPriceResultsPage: ApiCallWithPriceResultsPage
   ApiEndpoint: ApiEndpoint
   ApiError: ApiError
+  ApiEvent: ApiEvent
   ApiToken: ApiToken
   ApiTokenResultsPage: ApiTokenResultsPage
   ApiTokenUuid: ApiTokenUuid
@@ -15045,6 +15168,7 @@ export interface Models {
   ProjectCategoryResponseResultsPage: ProjectCategoryResponseResultsPage
   ProjectDownloadErrorResponse: ProjectDownloadErrorResponse
   ProjectEntityToPlane: ProjectEntityToPlane
+  ProjectFileChange: ProjectFileChange
   ProjectFileResponse: ProjectFileResponse
   ProjectLibraryResponse: ProjectLibraryResponse
   ProjectLibraryResponseResultsPage: ProjectLibraryResponseResultsPage
