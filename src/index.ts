@@ -63,6 +63,9 @@ export const api_tokens = {
   list_api_tokens_for_user_pager,
 }
 
+import user_events from './api/events/user_events.js'
+export const events = { user_events }
+
 import ExecutorTerm from './api/executor/create_executor_term.js'
 import cancel_execution_job from './api/executor/cancel_execution_job.js'
 import create_execution_job from './api/executor/create_execution_job.js'
@@ -680,6 +683,7 @@ export type {
   ApiCallWithPriceResultsPage,
   ApiEndpoint,
   ApiError as ApiErrorModel,
+  ApiEvent,
   ApiToken,
   ApiTokenResultsPage,
   ApiTokenUuid,
@@ -1067,6 +1071,7 @@ export type {
   ProjectCategoryResponseResultsPage,
   ProjectDownloadErrorResponse,
   ProjectEntityToPlane,
+  ProjectFileChange,
   ProjectFileResponse,
   ProjectLibraryResponse,
   ProjectLibraryResponseResultsPage,
