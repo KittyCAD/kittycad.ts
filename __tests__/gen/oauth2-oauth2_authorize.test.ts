@@ -8,6 +8,7 @@ async function example() {
     client_id: 'string',
     redirect_uri: 'string',
     state: 'string',
+    resource: 'string',
     code_challenge: 'string',
     code_challenge_method: 'PLAIN',
     client,
