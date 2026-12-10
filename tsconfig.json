@@ -4,7 +4,6 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "node",
-    "resolveJsonModule": true,
     "lib": ["ES2024", "DOM"],
     "rootDir": ".",
     "outDir": "build",

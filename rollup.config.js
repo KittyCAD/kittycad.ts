@@ -5,6 +5,7 @@ import { nodeResolve } from '@rollup/plugin-node-resolve'
 import { terser } from 'rollup-plugin-terser'
 import webWorkerLoader from 'rollup-plugin-web-worker-loader'
 import pkg from './package.json'
+import { kclWasmAsset } from './scripts/kcl-wasm-asset.mjs'
 
 const extensions = ['.js', '.ts']
 
@@ -16,6 +17,7 @@ const deps = Object.keys(pkg.dependencies || {}).filter(
 const peers = Object.keys(pkg.peerDependencies || {})
 
 const plugins = [
+  kclWasmAsset(),
   json(),
   nodeResolve({ extensions, browser: false, preferBuiltins: true }),
   commonjs(),

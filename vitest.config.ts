@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config'
+import { kclWasmAsset } from './scripts/kcl-wasm-asset.mjs'
 
 export default defineConfig({
+  plugins: [kclWasmAsset()],
   esbuild: {
     tsconfig: 'tsconfig.vitest.json',
   },
