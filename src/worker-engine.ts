@@ -2,6 +2,7 @@ import { encode as MsgPackEncode } from '@msgpack/msgpack'
 import { Client } from './client'
 import ModelingCommandsWs from './api/modeling/modeling_commands_ws'
 import zooWasmInit, * as zooWasm from '@kittycad/kcl-wasm-lib'
+import { wasmFilename } from './wasm-asset.js'
 
 type MessageEventMain =
   | {
@@ -63,7 +64,7 @@ const start = async (args: ZooClientArgs) => {
   // before the WebSocket is ready since they are "pure".
 
   // In a Worker, location.href is `blob:...`, so `location.href` doesn't work.
-  await fetch(new URL('/kcl_wasm_lib_bg.wasm', location.origin))
+  await fetch(new URL('/' + wasmFilename, location.origin))
     .then((resp) => resp.arrayBuffer())
     .then((buf) =>
       zooWasmInit({

@@ -957,6 +957,7 @@ export default async function apiGen(lookup: Record<string, string>) {
   indexFileString += `export { ApiError } from './errors.js';\n`
   indexFileString += `export { Pager, createPager } from './pagination.js';\n`
   indexFileString += `export { WebRTC } from './webrtc.js';\n`
+  indexFileString += `export { wasmFilename } from './wasm-asset.js';\n`
   await fsp.writeFile(`./src/index.ts`, indexFileString, 'utf8')
 
   // Build a concise WS usage snippet if the spec has any WS endpoints
