@@ -5,7 +5,8 @@ const client = new Client()
 async function example() {
   const response = await oauth2.oauth2_token_revoke({
     body: {
-      client_id: 'The client ID.',
+      client_id:
+        'A registered client UUID or its approved HTTPS client metadata URL.',
       client_secret: 'The client secret.',
       token: 'The token to revoke.',
     },

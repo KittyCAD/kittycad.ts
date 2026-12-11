@@ -557,8 +557,22 @@ export interface AnnotationMbdBasicDimension {
    * }
    */
   symbol?: MbdSymbol
-  /** nullable:true, format:double, description:The tolerance of the dimension */
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "double",
+   *   "description": "Deprecated; please use `tolerances` instead for both asymmetric and symmetric tolerance needs"
+   * }
+   */
   tolerance?: number
+  /** default:plus_minus, description:Tolerance display type, defaults to PlusMinus */
+  tolerance_display?: AnnotationMbdToleranceDisplay
+  /**
+   * {
+   *   "format": "double"
+   * }
+   */
+  tolerances?: number[]
 }
 
 export interface AnnotationMbdControlFrame {
@@ -619,6 +633,8 @@ export type AnnotationMbdLeaderPosition =
   | { centroid: Record<string, unknown> }
   | { step_from: Record<string, unknown> }
   | { auto: Record<string, unknown> }
+
+export type AnnotationMbdToleranceDisplay = 'plus_minus' | 'limits'
 
 export interface AnnotationOptions {
   /** nullable:true, description:Color to render the annotation */
@@ -837,6 +853,113 @@ export interface ApiError {
   /** The error message. */
   message: string
 }
+
+export type ApiEvent =
+  | {
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Changed and removed files, or null when a full manifest refresh is needed."
+       * }
+       */
+      changes?: ProjectFileChange[]
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uuid",
+       *   "description": "Version used as the base for the changes, absent on creation."
+       * }
+       */
+      parent_revision?: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      revision: Uuid
+      type: 'project_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_metadata_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_access_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_deleted'
+    }
 
 export interface ApiToken {
   /** title:DateTime, format:date-time, description:The date and time the API token was created. */
@@ -1911,11 +2034,7 @@ export interface ClosestEdge {
 export type CodeLanguage = 'go' | 'python' | 'node'
 
 export type CodeOption =
-  /** `CodeOption`
-
-<details><summary>JSON schema</summary>
-
-```json { "type": "string", "enum": [ "parse", "mock_execute", "execute" ] } ``` </details> */
+  /** `CodeOption` */
   'parse' | 'mock_execute' | 'execute'
 
 export interface CodeOutput {
@@ -3805,7 +3924,7 @@ export interface FactoryQuoteDetail {
   /**
    * {
    *   "nullable": true,
-   *   "description": "Existing unpaid Stripe invoice for a purchase that predates Zoo Factory invoices."
+   *   "description": "Existing Stripe invoice for a purchase that predates native Factory checkout."
    * }
    */
   legacy_invoice?: Invoice
@@ -3816,6 +3935,13 @@ export interface FactoryQuoteDetail {
    * }
    */
   payment_attempt?: FactoryPaymentAuthorization
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Last recorded state of the native purchase, independent of fulfillment."
+   * }
+   */
+  payment_status?: PurchaseStatus
   /** Shipping, tax, credits, and cash due for the selected payment attempt. */
   pricing: FactoryQuotePreview
   /** The customer-visible offer, excluding internal costs and worksheet notes. */
@@ -3887,7 +4013,6 @@ export type Feature =
   | 'email_with_s_e_s'
   | 'execution_jobs'
   | 'hosted_mcp'
-  | 'org_dataset_cloud_projects'
   | 'org_dataset_reference_files'
   | 'redirect_to_govcloud'
   | 'require_saml_auth'
@@ -4107,6 +4232,7 @@ export type FileExportFormat =
   | 'fbx'
   | 'glb'
   | 'gltf'
+  | 'iges'
   | 'obj'
   | 'ply'
   | 'step'
@@ -4119,6 +4245,7 @@ export type FileImportFormat =
   | 'creo'
   | 'fbx'
   | 'gltf'
+  | 'iges'
   | 'inventor'
   | 'nx'
   | 'obj'
@@ -4386,6 +4513,8 @@ export type IdpMetadataSource =
       type: 'base64_encoded_xml'
     }
 
+export type IgesImportTargetRepresentation = 'mesh' | 'brep'
+
 export type ImageFormat = 'png' | 'jpeg'
 
 export interface ImportFile {
@@ -4450,6 +4579,39 @@ export type InputFormat3d =
     }
   | { type: 'fbx' }
   | { type: 'gltf' }
+  | {
+      /**
+       * {
+       *   "default": {
+       *     "forward": {
+       *       "axis": "y",
+       *       "direction": "negative"
+       *     },
+       *     "up": {
+       *       "axis": "z",
+       *       "direction": "positive"
+       *     }
+       *   },
+       *   "description": "Coordinate system of input data.\n\nDefaults to the [KittyCAD coordinate system].\n\n[KittyCAD coordinate system]: ../coord/constant.KITTYCAD.html"
+       * }
+       */
+      coords?: System
+      /**
+       * {
+       *   "default": false,
+       *   "description": "Splits all closed faces into two open faces.\n\nDefaults to `false` but is implicitly `true` when importing into the engine."
+       * }
+       */
+      split_closed_faces?: boolean
+      /**
+       * {
+       *   "default": "brep",
+       *   "description": "What representation should be used for this file after it's imported?"
+       * }
+       */
+      target_representation?: IgesImportTargetRepresentation
+      type: 'iges'
+    }
   | {
       /** default:{forward:{axis:y, direction:negative}, up:{axis:z, direction:positive}}, description:Co-ordinate system of input data. */
       coords?: System
@@ -8332,7 +8494,9 @@ export type OAuth2RefreshTokenUuid =
   /** An auth token. A uuid with a prefix of zoo-rfr- */
   string
 
-export type OAuth2Scope = 'user:read' | 'modeling' | 'admin:write'
+export type OAuth2Scope =
+  /** An OAuth 2.0 scope name. Each resource declares which scopes it supports. */
+  string
 
 export type OAuth2Scopes =
   /** OAuth 2.0 scopes encoded as a space-delimited string. */
@@ -8341,7 +8505,7 @@ export type OAuth2Scopes =
 export type OAuth2TokenGrantType = 'authorization_code' | 'refresh_token'
 
 export interface OAuth2TokenRequestForm {
-  /** format:uuid, description:The OAuth app client ID. */
+  /** A registered client UUID or its approved HTTPS client metadata URL. */
   client_id: string
   /** nullable:true, description:The authorization code, for `authorization_code`. */
   code?: OAuth2AuthorizationCodeUuid
@@ -8353,6 +8517,13 @@ export interface OAuth2TokenRequestForm {
   redirect_uri?: string
   /** nullable:true, description:The refresh token, for `refresh_token`. */
   refresh_token?: OAuth2RefreshTokenUuid
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "The canonical URL of the target resource (RFC 8707)."
+   * }
+   */
+  resource?: string
 }
 
 export interface ObjectBringToFront {} /* Empty object */
@@ -10713,6 +10884,27 @@ export type OutputFormat3d =
       views?: { [key: string]: NamedView }
     }
   | {
+      /**
+       * {
+       *   "default": {
+       *     "forward": {
+       *       "axis": "y",
+       *       "direction": "negative"
+       *     },
+       *     "up": {
+       *       "axis": "z",
+       *       "direction": "positive"
+       *     }
+       *   },
+       *   "description": "Coordinate system of output data.\n\nDefaults to the [KittyCAD coordinate system].\n\n[KittyCAD coordinate system]: ../coord/constant.KITTYCAD.html"
+       * }
+       */
+      coords?: System
+      type: 'iges'
+      /** default:m, description:Export length unit.\n\nDefaults to meters. */
+      units?: UnitLength
+    }
+  | {
       /** Co-ordinate system of output data.
 
 Defaults to the [KittyCAD co-ordinate system].
@@ -11253,6 +11445,26 @@ export interface ProjectDownloadErrorResponse {
 export interface ProjectEntityToPlane {
   /** Projected points. */
   projected_points: Point3d[]
+}
+
+export interface ProjectFileChange {
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "uuid",
+   *   "description": "File ID in the saved version. Null means the path was removed."
+   * }
+   */
+  file_id?: string
+  /** Relative file path in the project. */
+  relative_path: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Hex-encoded SHA-256 of the new contents, when known."
+   * }
+   */
+  sha256?: string
 }
 
 export interface ProjectFileResponse {
@@ -12877,7 +13089,7 @@ export interface TextToCadResponseResultsPage {
 export interface ToggleGraphics {} /* Empty object */
 
 export interface TokenRevokeRequestForm {
-  /** format:uuid, description:The client ID. */
+  /** A registered client UUID or its approved HTTPS client metadata URL. */
   client_id: string
   /** nullable:true, description:The client secret. */
   client_secret?: string
@@ -14646,6 +14858,7 @@ export interface Models {
   AnnotationMbdBasicDimension: AnnotationMbdBasicDimension
   AnnotationMbdControlFrame: AnnotationMbdControlFrame
   AnnotationMbdLeaderPosition: AnnotationMbdLeaderPosition
+  AnnotationMbdToleranceDisplay: AnnotationMbdToleranceDisplay
   AnnotationOptions: AnnotationOptions
   AnnotationTextAlignmentX: AnnotationTextAlignmentX
   AnnotationTextAlignmentY: AnnotationTextAlignmentY
@@ -14658,6 +14871,7 @@ export interface Models {
   ApiCallWithPriceResultsPage: ApiCallWithPriceResultsPage
   ApiEndpoint: ApiEndpoint
   ApiError: ApiError
+  ApiEvent: ApiEvent
   ApiToken: ApiToken
   ApiTokenResultsPage: ApiTokenResultsPage
   ApiTokenUuid: ApiTokenUuid
@@ -14886,6 +15100,7 @@ export interface Models {
   IceServer: IceServer
   IdSortMode: IdSortMode
   IdpMetadataSource: IdpMetadataSource
+  IgesImportTargetRepresentation: IgesImportTargetRepresentation
   ImageFormat: ImageFormat
   ImportFile: ImportFile
   ImportFiles: ImportFiles
@@ -15045,6 +15260,7 @@ export interface Models {
   ProjectCategoryResponseResultsPage: ProjectCategoryResponseResultsPage
   ProjectDownloadErrorResponse: ProjectDownloadErrorResponse
   ProjectEntityToPlane: ProjectEntityToPlane
+  ProjectFileChange: ProjectFileChange
   ProjectFileResponse: ProjectFileResponse
   ProjectLibraryResponse: ProjectLibraryResponse
   ProjectLibraryResponseResultsPage: ProjectLibraryResponseResultsPage
