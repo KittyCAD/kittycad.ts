@@ -124,6 +124,39 @@ export interface AddressResponseResultsPage {
   next_page?: string
 }
 
+export interface AddressVerificationFieldError {
+  /**
+   * {
+   *   "nullable": true
+   * }
+   */
+  code?: string
+  field: string
+  message: string
+  /**
+   * {
+   *   "nullable": true
+   * }
+   */
+  suggestion?: string
+}
+
+export type AddressVerificationResponse =
+  | {
+      /** The corrected postal destination. Keep the contact information submitted by the customer when saving. */
+      postal: AddressDetails
+      status: 'verified'
+    }
+  | {
+      /** EasyPost's machine-readable verification failure code. */
+      code: string
+      /** Field errors; provider text-only errors use the whole-address field, "address". */
+      errors: AddressVerificationFieldError[]
+      /** The provider's explanation of the validation failure. */
+      message: string
+      status: 'invalid'
+    }
+
 export interface AdjacencyInfo {
   /** nullable:true, description:Next adjacent edge and face info. */
   adjacent_info?: EdgeInfo
@@ -303,7 +336,21 @@ export interface AnnotationBasicDimension {
   /**
    * {
    *   "nullable": true,
-   *   "description": "Edge reference to use to measure the dimension from If both `to_entity_id` and `to_edge_reference` are provided, `to_edge_reference` takes precedence."
+   *   "description": "Prefix text which will appear before the basic dimension (a newline can be used to position text above)"
+   * }
+   */
+  prefix?: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Suffix text which will appear after the basic dimension (a newline can be used to position text below)"
+   * }
+   */
+  suffix?: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Edge reference to use to measure the dimension to If both `to_entity_id` and `to_edge_reference` are provided, `to_edge_reference` takes precedence. Note - If no \"to\" entity is provided, then a single leader is used to annotate the dimension."
    * }
    */
   to_edge_reference?: EdgeSpecifier
@@ -312,7 +359,7 @@ export interface AnnotationBasicDimension {
   /**
    * {
    *   "nullable": true,
-   *   "description": "Position within the entity to position the dimension leader from"
+   *   "description": "Position within the entity to position the dimension leader to"
    * }
    */
   to_entity_leader_pos?: AnnotationMbdLeaderPosition
@@ -402,14 +449,14 @@ export interface AnnotationFeatureControl {
   /**
    * {
    *   "nullable": true,
-   *   "description": "Prefix text which will appear before the basic dimension"
+   *   "description": "Prefix text which will appear before the basic dimension (a newline can be used to position text above)"
    * }
    */
   prefix?: string
   /**
    * {
    *   "nullable": true,
-   *   "description": "Suffix text which will appear after the basic dimension"
+   *   "description": "Suffix text which will appear after the basic dimension (a newline can be used to position text below)"
    * }
    */
   suffix?: string
@@ -496,6 +543,13 @@ export interface AnnotationMbdBasicDimension {
    * }
    */
   dimension?: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "If provided, all content within the basic dimension is overridden by the given text."
+   * }
+   */
+  override_text?: string
   /**
    * {
    *   "nullable": true,
@@ -1931,6 +1985,13 @@ export interface ComponentTransform {
   translate?: TransformByForPoint3d
 }
 
+export type CompressionType = 'zstd'
+
+export interface ComputeOrthographicProjection {
+  /** Bounded curves in projection-local coordinates, with lengths in millimeters. Curve ordering is not a persistent identity. An empty list is valid. */
+  curves: ProjectionCurve[]
+}
+
 export interface Conversation {
   /** title:DateTime, format:date-time, description:The date and time the conversation was created. */
   created_at: string
@@ -2086,6 +2147,8 @@ export interface CreatePlanarSurface {
 }
 
 export interface CreateProjectLibraryRequest {
+  /** nullable:true, description:Optional description in Markdown. */
+  description?: string | null
   /** Display name for the library. */
   name: string
   /** Whether the library belongs to the user or their active organization. */
@@ -2099,9 +2162,78 @@ export interface CreateProjectLibraryRequest {
   source?: KclProjectLibrarySource
 }
 
+export type CreateProjectRequest = {
+  /**
+   * {
+   *   "default": [],
+   *   "description": "Selected submission categories for the project. New assignments must be active; updates may retain already assigned inactive categories."
+   * }
+   */
+  category_ids?: Uuid[]
+  /** default:, description:User-facing description for the new project. */
+  description?: string
+  /**
+   * {
+   *   "default": "main.kcl",
+   *   "minLength": 1,
+   *   "description": "Relative project path matching an uploaded filename. Must be nonblank and cannot contain `..`."
+   * }
+   */
+  entrypoint_path?: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "uuid",
+   *   "description": "Optional destination library for a new project. Omitted or null leaves the project unassigned."
+   * }
+   */
+  library_id?: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Owner-controlled publication state.\n\nOn creation, omit or send null to start private. Replacement preserves the existing state."
+   * }
+   */
+  publication_status?: 'private' | 'draft' | 'null'
+  /**
+   * {
+   *   "minLength": 1,
+   *   "description": "User-facing title. Must contain at least one non-whitespace character."
+   * }
+   */
+  title: string
+}
+
 export interface CreateProjectShareLinkRequest {
   /** default:anyone_with_link, description:Access policy for the generated share link. */
   access_mode?: KclProjectShareLinkAccessMode
+}
+
+export interface CreateProjectVersionRequest {
+  deleted_paths?: string[]
+  /** default:, description:Description saved with the new version. */
+  description?: string
+  /**
+   * {
+   *   "default": "main.kcl",
+   *   "minLength": 1,
+   *   "description": "Relative project path matching an uploaded filename. Must be nonblank and cannot contain `..`."
+   * }
+   */
+  entrypoint_path?: string
+  /**
+   * {
+   *   "$ref": "#/components/schemas/Uuid"
+   * }
+   */
+  parent_version_id: Uuid
+  /**
+   * {
+   *   "minLength": 1,
+   *   "description": "Title saved with the new version. Must contain at least one non-whitespace character."
+   * }
+   */
+  title: string
 }
 
 export interface CreateProjectVersionResponse {
@@ -2879,12 +3011,247 @@ export type ErrorCode =
   | 'bad_request'
   | 'auth_token_missing'
   | 'auth_token_invalid'
+  | 'feature_disabled'
   | 'invalid_json'
   | 'invalid_bson'
   | 'wrong_protocol'
   | 'connection_problem'
   | 'message_type_not_accepted'
   | 'message_type_not_accepted_for_web_r_t_c'
+
+export interface ExecutionArtifact {
+  /** format:uint64, minimum:0, description:Exact stored bytes. */
+  byte_length: number
+  /** Archive-scoped identifier accepted by the download endpoint. */
+  id: Uuid
+  /** Relative filename, not a storage location. */
+  path: string
+  /** Whole-object SHA-256 for client verification. */
+  sha256: string
+}
+
+export interface ExecutionArtifactResultsPage {
+  /** list of items on this page of results */
+  items: ExecutionArtifact[]
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "token used to fetch the next page of results (if any)"
+   * }
+   */
+  next_page?: string
+}
+
+export interface ExecutionArtifactsResponse {
+  /** A page of output metadata. Empty while pending; state distinguishes this from a complete empty archive. */
+  artifacts: ExecutionArtifactResultsPage
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Safe archival failure classification, separate from execution outcome."
+   * }
+   */
+  failure_code?: string
+  /** Pending, complete, failed, or not_created when canceled before dispatch. */
+  state: string
+}
+
+export interface ExecutionInputArtifact {
+  /**
+   * {
+   *   "format": "uint64",
+   *   "minimum": 0
+   * }
+   */
+  byte_length: number
+  /**
+   * {
+   *   "$ref": "#/components/schemas/Uuid"
+   * }
+   */
+  id: Uuid
+  /**
+   * {
+   *   "nullable": true
+   * }
+   */
+  path?: string
+  sha256: string
+}
+
+export interface ExecutionInputBatch {
+  artifacts: ExecutionInputArtifact[]
+}
+
+export type ExecutionInputUploadResponse =
+  | ExecutionInputArtifact
+  | ExecutionInputBatch
+
+export interface ExecutionJobCreateRequest {
+  command: string[]
+  /** Pinned compute-profile catalog identifier. */
+  compute_profile_id: string
+  environment?: { [key: string]: string }
+  /** default:[], description:Artifacts to stage before execution. */
+  inputs?: ExecutionJobInput[]
+  /**
+   * {
+   *   "default": [],
+   *   "description": "Relative paths or globs to collect after execution."
+   * }
+   */
+  outputs?: ExecutionJobOutput[]
+  /** Pinned runtime catalog identifier. */
+  runtime_id: string
+  /** format:int64, description:Hard execution timeout in seconds. */
+  timeout_seconds: number
+}
+
+export interface ExecutionJobInput {
+  /** Owner-scoped artifact returned by `POST /execution/inputs`. */
+  artifact_id: Uuid
+  /** Relative path inside the isolated work directory. */
+  path: string
+}
+
+export interface ExecutionJobOutput {
+  /** Relative path or glob inside the isolated work directory. */
+  path: string
+  /**
+   * {
+   *   "default": true,
+   *   "description": "Missing required output fails archival; defaults to true."
+   * }
+   */
+  required?: boolean
+}
+
+export interface ExecutionJobResponse {
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Most recently allocated attempt number, or zero before orchestration."
+   * }
+   */
+  active_attempt: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "title": "DateTime",
+   *   "format": "date-time",
+   *   "description": "Time output finalization reached a terminal state."
+   * }
+   */
+  completed_at?: string
+  /** Pinned compute-profile catalog identifier. */
+  compute_profile_id: string
+  /** title:DateTime, format:date-time, description:Creation time. */
+  created_at: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "title": "DateTime",
+   *   "format": "date-time",
+   *   "description": "Time customer code stopped running."
+   * }
+   */
+  execution_ended_at?: string
+  /** Stable job identifier. */
+  id: Uuid
+  /** Pinned runtime catalog identifier. */
+  runtime_id: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "title": "DateTime",
+   *   "format": "date-time",
+   *   "description": "Time customer code first started."
+   * }
+   */
+  started_at?: string
+  /** format:int64, description:Monotonic lifecycle version. */
+  state_version: number
+  /** Current lifecycle state. */
+  status: ExecutionJobStatus
+  /** format:int64, description:Hard execution timeout in seconds. */
+  timeout_seconds: number
+  /** title:DateTime, format:date-time, description:Last aggregate update time. */
+  updated_at: string
+}
+
+export interface ExecutionJobResponseResultsPage {
+  /** list of items on this page of results */
+  items: ExecutionJobResponse[]
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "token used to fetch the next page of results (if any)"
+   * }
+   */
+  next_page?: string
+}
+
+export interface ExecutionJobSpecificationResponse {
+  command: string[]
+  /** Pinned compute profile identifier. */
+  compute_profile_id: string
+  /** Input manifest. */
+  inputs: ExecutionJobInput[]
+  /** Output manifest. */
+  outputs: ExecutionJobOutput[]
+  /** Pinned runtime identifier. */
+  runtime_id: string
+  /** format:int64, description:Execution timeout. */
+  timeout_seconds: number
+}
+
+export type ExecutionJobStatus =
+  | 'queued'
+  | 'provisioning'
+  | 'running'
+  | 'canceling'
+  | 'finalizing'
+  | 'canceled'
+  | 'timed_out'
+  | 'succeeded'
+  | 'failed'
+
+export interface ExecutionLogResponse {
+  /** Whether a verified log manifest exists. */
+  available: boolean
+  /** Whether capture observed the tail (independent of cursor position). */
+  complete: boolean
+  /** Base64 of the exact bytes; no lossy UTF-8 decoding. */
+  data_base64: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Safe log capture or archival failure classification."
+   * }
+   */
+  failure_code?: string
+  /** format:uint64, minimum:0, description:Offset for the next request. */
+  next_offset: number
+  /** format:uint64, minimum:0, description:Starting offset of this page. */
+  offset: number
+  /** Archival state, not execution state. */
+  state: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "uint64",
+   *   "minimum": 0,
+   *   "description": "Total retained bytes, absent until a manifest exists."
+   * }
+   */
+  stored_bytes?: number
+  /** Selected stream. */
+  stream: ExecutionLogStream
+  /** Whether bytes were omitted at the configured limit. */
+  truncated: boolean
+}
+
+export type ExecutionLogStream = 'stdout' | 'stderr'
 
 export interface Export {
   /** The files that were exported. */
@@ -2900,6 +3267,8 @@ export interface Export3d {
   /** The files that were exported. */
   files: ExportFile[]
 }
+
+export type Export3dFormat = OutputFormat3d | KclExportFormat
 
 export interface ExportFile {
   /** title:String, format:byte, description:The contents of the file, base64 encoded. */
@@ -3315,6 +3684,67 @@ export interface FactoryCustomerQuote {
   total_before_tax_cents: number
 }
 
+export interface FactoryInvoiceDocument {
+  /** Invoice identity and totals. */
+  invoice: FactoryInvoiceSummary
+  /** Manufacturing and shipping charges in invoice order. */
+  lines: FactoryInvoiceLine[]
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Stripe receipt for the card charge, when available."
+   * }
+   */
+  receipt_url?: string
+}
+
+export interface FactoryInvoiceLine {
+  /** format:int64, description:Charge before credits and tax, in cents. */
+  amount_cents: number
+  /** Customer-visible line description. */
+  description: string
+}
+
+export interface FactoryInvoiceSummary {
+  /** format:int64, description:Zoo credits applied to this purchase. */
+  credits_applied_cents: number
+  /** Currency of the invoice. */
+  currency: string
+  /** Zoo billing invoice ID. */
+  id: Uuid
+  /** title:DateTime, format:date-time, description:When Zoo issued the paid invoice. */
+  issued_at: string
+  /** Manufacturing job covered by this invoice. */
+  job_id: Uuid
+  /** Invoice number assigned at settlement. */
+  number: string
+  /** Purchased offer. */
+  quote_id: Uuid
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Manufacturing and shipping before credits and tax."
+   * }
+   */
+  subtotal_cents: number
+  /** format:int64, description:Tax assessed by Stripe Tax. */
+  tax_cents: number
+  /** format:int64, description:Amount paid after credits and tax. */
+  total_cents: number
+}
+
+export interface FactoryInvoiceSummaryResultsPage {
+  /** list of items on this page of results */
+  items: FactoryInvoiceSummary[]
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "token used to fetch the next page of results (if any)"
+   * }
+   */
+  next_page?: string
+}
+
 export interface FactoryJobResponse {
   /**
    * {
@@ -3329,6 +3759,34 @@ export interface FactoryJobResponse {
   status: string
 }
 
+export interface FactoryPaymentAuthorization {
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Exact final USD amount shown on the payment button."
+   * }
+   */
+  authorized_amount_cents: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Exact default card shown to the buyer. Omitted if no card is charged."
+   * }
+   */
+  expected_payment_method_id?: string
+  /** Reuse this identity for every retry and any card authentication. */
+  payment_attempt_id: Uuid
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Frozen tax calculation displayed in the quote. Omitted for a fully funded order."
+   * }
+   */
+  tax_calculation_id?: string
+  /** Apply the selected Zoo wallet credits. */
+  use_credits: boolean
+}
+
 export interface FactoryQuoteAcceptance {
   /** The ordinary paid billing invoice, including its hosted page and PDF links. */
   invoice: Invoice
@@ -3337,6 +3795,27 @@ export interface FactoryQuoteAcceptance {
 }
 
 export interface FactoryQuoteDetail {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "The owning account's actual default card, when one is available."
+   * }
+   */
+  default_payment_method?: PaymentMethod
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Existing unpaid Stripe invoice for a purchase that predates Zoo Factory invoices."
+   * }
+   */
+  legacy_invoice?: Invoice
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Terms of a purchase already started, including from another browser."
+   * }
+   */
+  payment_attempt?: FactoryPaymentAuthorization
   /** Shipping, tax, credits, and cash due for the selected payment attempt. */
   pricing: FactoryQuotePreview
   /** The customer-visible offer, excluding internal costs and worksheet notes. */
@@ -3370,6 +3849,13 @@ export interface FactoryQuotePreview {
   shipping_cents: number
   /** format:int64, description:Manufacturing price before shipping and tax. */
   subtotal_cents: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Stripe Tax calculation for this exact checkout. Fully funded purchases have none."
+   * }
+   */
+  tax_calculation_id?: string
   /** format:int64, description:Tax calculated by Stripe. */
   tax_cents: number
   /** format:int64, description:Manufacturing, shipping, and tax combined. */
@@ -3400,12 +3886,9 @@ export type Feature =
   | 'disallow_self_signup'
   | 'email_with_s_e_s'
   | 'execution_jobs'
-  | 'enable_z0006_lint'
-  | 'factory_portal'
   | 'hosted_mcp'
   | 'org_dataset_cloud_projects'
   | 'org_dataset_reference_files'
-  | 'kcl_cek_executor'
   | 'redirect_to_govcloud'
   | 'require_saml_auth'
   | 'local_dev'
@@ -3421,6 +3904,7 @@ export type Feature =
   | 'plugins'
   | 'proprietary_to_kcl_conversion_beta'
   | 'sketch_experimental_features'
+  | 'solidworks_export'
   | 'zookeeper_pro_mode'
   | 'zookeeper_ultra_mode'
   | 'zookeeper_client_commands'
@@ -3875,6 +4359,8 @@ export interface IceServer {
   /** nullable:true, description:Username for a given TURN server. */
   username?: string
 }
+
+export type IdSortMode = 'id_ascending' | 'id_descending'
 
 export type IdpMetadataSource =
   | {
@@ -4468,6 +4954,17 @@ export interface KclCodeCompletionResponse {
   completions: string[]
 }
 
+export type KclExportFormat = {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Fallback unit for source without an explicit default length unit."
+   * }
+   */
+  default_length_unit?: UnitLength
+  type: 'sldprt'
+}
+
 export interface KclFile {
   /**
    * {
@@ -4480,119 +4977,12 @@ export interface KclFile {
   path: SafeFilepath
 }
 
-export interface KclMigrationApplication {
-  /**
-   * {
-   *   "format": "uint32",
-   *   "minimum": 0,
-   *   "description": "Starts at zero. Each accepted state change increments it once."
-   * }
-   */
-  revision: number
-  /** Last reported state; not independent verification of local files. */
-  status: KclMigrationApplicationStatus
-}
-
-export type KclMigrationApplicationStatus = 'not_applied' | 'applied' | 'undone'
-
-export type KclMigrationClientMessage =
-  | { headers: { [key: string]: string }; type: 'headers' }
-  | {
-      /**
-       * {
-       *   "$ref": "#/components/schemas/KclMigrationRequest"
-       * }
-       */
-      request: KclMigrationRequest
-      type: 'start'
-    }
-  | {
-      /**
-       * {
-       *   "$ref": "#/components/schemas/Uuid"
-       * }
-       */
-      operation_id: Uuid
-      type: 'status'
-    }
-  | {
-      /**
-       * {
-       *   "$ref": "#/components/schemas/Uuid"
-       * }
-       */
-      operation_id: Uuid
-      type: 'cancel'
-    }
-  | {
-      /**
-       * {
-       *   "$ref": "#/components/schemas/Uuid"
-       * }
-       */
-      conversation_id: Uuid
-      type: 'history'
-    }
-  | {
-      /**
-       * {
-       *   "format": "uint32",
-       *   "minimum": 0,
-       *   "description": "The revision read before making the local change. Retrying is idempotent."
-       * }
-       */
-      expected_revision: number
-      /**
-       * {
-       *   "$ref": "#/components/schemas/Uuid"
-       * }
-       */
-      operation_id: Uuid
-      /**
-       * {
-       *   "$ref": "#/components/schemas/KclMigrationApplicationStatus"
-       * }
-       */
-      status: KclMigrationApplicationStatus
-      type: 'application'
-    }
-  | { type: 'ping' }
-
-export interface KclMigrationHistoryEntry {
-  /**
-   * {
-   *   "nullable": true,
-   *   "description": "Place this entry after this ordinary prompt when replaying the conversation."
-   * }
-   */
-  after_prompt_id?: Uuid
-  /** Most recent client acknowledgement. */
-  application: KclMigrationApplication
-  /** Conversation that owns this entry. */
-  conversation_id: Uuid
-  /** format:date-time, description:Admission time, used for chronological display. */
-  created_at: string
-  /** Outcome summary for display and subsequent model context. */
-  detail: string
-  /** Migration request ID. Use the status command to retrieve a candidate explicitly. */
-  operation_id: Uuid
-  /**
-   * {
-   *   "nullable": true,
-   *   "description": "Persisted Copilot prompt, when this migration has a conversation transcript."
-   * }
-   */
-  prompt_id?: Uuid
-  /** Conversion outcome. Success alone does not mean files were applied. */
-  status: KclMigrationStatus
-}
-
 export interface KclMigrationOperation {
   /**
    * {
    *   "nullable": true,
    *   "format": "date-time",
-   *   "description": "Legacy execution deadline. Copilot migrations have no overall time limit."
+   *   "description": "Admission setup expiry, cleared before Copilot execution begins."
    * }
    */
   deadline?: string
@@ -4641,7 +5031,7 @@ export interface KclMigrationResult {
   /**
    * {
    *   "default": false,
-   *   "description": "Confirmed rejection or failure before conversion started. Only unsuccessful attempts may set this; API excludes them from the daily attempt allowance. Missing evidence defaults to counting the attempt."
+   *   "description": "The worker confirmed that conversion never started. Defaults to false."
    * }
    */
   conversion_not_started?: boolean
@@ -4666,51 +5056,6 @@ export interface KclMigrationResult {
    */
   validation?: KclMigrationValidation
 }
-
-export type KclMigrationServerMessage =
-  | {
-      /**
-       * {
-       *   "$ref": "#/components/schemas/KclMigrationOperation"
-       * }
-       */
-      operation: KclMigrationOperation
-      type: 'operation'
-    }
-  | {
-      /** Existing Copilot display message. Never dispatch it as a project edit. */
-      message: MlCopilotServerMessage
-      /** The initiating request ID, used to keep progress with its migration. */
-      operation_id: Uuid
-      type: 'progress'
-    }
-  | {
-      /**
-       * {
-       *   "$ref": "#/components/schemas/Uuid"
-       * }
-       */
-      conversation_id: Uuid
-      entries: KclMigrationHistoryEntry[]
-      type: 'history'
-    }
-  | {
-      /**
-       * {
-       *   "$ref": "#/components/schemas/KclMigrationApplication"
-       * }
-       */
-      application: KclMigrationApplication
-      /**
-       * {
-       *   "$ref": "#/components/schemas/Uuid"
-       * }
-       */
-      operation_id: Uuid
-      type: 'application'
-    }
-  | { detail: string; type: 'error' }
-  | { type: 'pong' }
 
 export type KclMigrationStatus =
   | 'running'
@@ -5084,21 +5429,6 @@ export type MlCopilotClientMessage =
       /**
        * {
        *   "format": "uint32",
-       *   "minimum": 0,
-       *   "description": "Last acknowledged revision. Retrying the same change is idempotent."
-       * }
-       */
-      expected_revision: number
-      /** Migration request ID, independent of the connection and prompt IDs. */
-      operation_id: Uuid
-      /** Client-reported project state. */
-      status: KclMigrationApplicationStatus
-      type: 'kcl_migration_application'
-    }
-  | {
-      /**
-       * {
-       *   "format": "uint32",
        *   "minimum": 0
        * }
        */
@@ -5115,6 +5445,11 @@ export type MlCopilotClientMessage =
        */
       supports_attachments_error?: boolean
       type: 'fetch_attachments'
+    }
+  | {
+      /** Stable logical attachment UUID. */
+      attachment_id: Uuid
+      type: 'fetch_attachment_by_id'
     }
   | {
       /** The content of the system message. */
@@ -5332,14 +5667,6 @@ export type MlCopilotServerMessage =
       kcl_migration_operation: {
         /** Durable migration outcome and the source snapshot it was based on. */
         operation: KclMigrationOperation
-      }
-    }
-  | {
-      kcl_migration_application: {
-        /** Accepted state and revision for subsequent acknowledgements. */
-        application: KclMigrationApplication
-        /** Migration request ID. */
-        operation_id: Uuid
       }
     }
   | {
@@ -5616,7 +5943,32 @@ export type MlCopilotServerMessage =
       }
     }
   | {
+      attachment_by_id: {
+        /** Logical UUID from the request. */
+        attachment_id: Uuid
+        /** Fetched attachment. */
+        file: MlCopilotFile
+        /** Authoritative role of the persisted message. */
+        role: MlMessageRole
+      }
+    }
+  | {
+      attachment_by_id_error: {
+        /** Logical UUID from the request. */
+        attachment_id: Uuid
+        /** Client-readable error detail. */
+        detail: string
+      }
+    }
+  | {
       replay_page: {
+        /**
+         * {
+         *   "nullable": true,
+         *   "description": "Logical UUID strings mapped to positional references verified for this page. Present only for opted-in clients. Unlisted attachments still use positional fetch."
+         * }
+         */
+        attachment_ids?: { [key: string]: AttachmentRef }
         /** Conversation whose history this page belongs to. */
         conversation_id: Uuid
         messages: /**
@@ -6352,16 +6704,23 @@ export type ModelingCmd =
   | {
       /**
        * {
+       *   "nullable": true,
+       *   "description": "Optional compression for the binary response. Defaults to uncompressed."
+       * }
+       */
+      compression?: CompressionType
+      /**
+       * {
        *   "format": "uuid"
        * }
        */
       entity_ids: string[]
       /** The file format to export to. */
-      format: OutputFormat3d
+      format: Export3dFormat
       /**
        * {
        *   "nullable": true,
-       *   "description": "KCL source to embed in formats that support source metadata."
+       *   "description": "KCL source to embed or use for native exports. Required for native KCL formats."
        * }
        */
       kcl_source?: KclProject
@@ -7143,6 +7502,42 @@ export type ModelingCmd =
       type: 'project_points_to_plane'
       /** If true: the projected points are returned in the plane_id's coordinate sysetm. else: the projected points are returned in the world coordinate system. */
       use_plane_coords: boolean
+    }
+  | {
+      /** Model-space projection frame. Sheet placement and drawing scale are client concerns. */
+      frame: PlanarFrame
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Hidden-line inclusion mode. If omitted, hidden curves are included."
+       * }
+       */
+      hidden_lines?: ProjectionHiddenLineMode
+      /**
+       * {
+       *   "format": "uuid",
+       *   "description": "UUID of the BREP body to project. Other scene bodies do not occlude it."
+       * }
+       */
+      object_id: string
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uint32",
+       *   "minimum": 2,
+       *   "description": "Silhouette sampling resolution. Must be at least 2; defaults to 19."
+       * }
+       */
+      resolution?: number
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "double",
+       *   "description": "Positive finite geometric tolerance in millimeters. Defaults to 0.00001."
+       * }
+       */
+      tolerance?: number
+      type: 'compute_orthographic_projection'
     }
   | {
       /** What image format to return. */
@@ -9018,6 +9413,15 @@ export type OkModelingCmdResponse =
   | {
       /**
        * {
+       *   "$ref": "#/components/schemas/ComputeOrthographicProjection"
+       * }
+       */
+      data: ComputeOrthographicProjection
+      type: 'compute_orthographic_projection'
+    }
+  | {
+      /**
+       * {
        *   "$ref": "#/components/schemas/CurveGetType"
        * }
        */
@@ -10301,6 +10705,13 @@ export type OutputFormat3d =
       created?: string
       /** Specifies which kind of FBX will be exported. */
       storage: FbxStorage
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Settings used when generating a mesh from CAD surfaces."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'fbx'
     }
   | {
@@ -10329,6 +10740,13 @@ export type OutputFormat3d =
        * }
        */
       storage?: GltfStorage
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Tessellation to use when this export needs to generate a display mesh."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'gltf'
       /** Named views in the scene. */
       views?: { [key: string]: NamedView }
@@ -10340,6 +10758,13 @@ Defaults to the [KittyCAD co-ordinate system].
 
 [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html */
       coords: System
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Settings used when generating a mesh from CAD surfaces."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'obj'
       /** Export length unit.
 
@@ -10357,6 +10782,13 @@ Defaults to the [KittyCAD co-ordinate system].
       selection: Selection
       /** The storage for the output PLY file. */
       storage: PlyStorage
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Settings used when generating a mesh from CAD surfaces."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'ply'
       /** Export length unit.
 
@@ -10408,6 +10840,13 @@ Defaults to the [KittyCAD co-ordinate system].
       selection: Selection
       /** Export storage. */
       storage: StlStorage
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Settings used when generating a mesh from CAD surfaces."
+       * }
+       */
+      tessellation?: TessellationOptions
       type: 'stl'
       /** Export length unit.
 
@@ -10619,12 +11058,19 @@ export interface PaymentMethodCardChecks {
 }
 
 export interface PaymentMethodResultsPage {
-  /** list of items on this page of results */
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "The valid default card's ID when the first page was fetched, or null if none."
+   * }
+   */
+  default_payment_method_id?: string
+  /** List of items on this page of results. */
   items: PaymentMethod[]
   /**
    * {
    *   "nullable": true,
-   *   "description": "token used to fetch the next page of results (if any)"
+   *   "description": "Token used to fetch the next page of results (if any)."
    * }
    */
   next_page?: string
@@ -10663,6 +11109,15 @@ export interface PlanStep {
   edit_instructions: string
   /** The file path it's editing. */
   filepath_to_edit: string
+}
+
+export interface PlanarFrame {
+  /** Finite origin in the session's current length unit. */
+  origin: Point3d
+  /** Dimensionless unit vector for the frame's positive X direction. */
+  x_axis: Point3d
+  /** Dimensionless unit vector for the frame's positive Y direction. */
+  y_axis: Point3d
 }
 
 export interface PlaneIntersectAndProject {
@@ -10866,17 +11321,19 @@ export interface ProjectFileResponse {
 }
 
 export interface ProjectLibraryResponse {
-  /** Whether the caller may rename or delete this library. */
+  /** Whether the caller may update or delete this library. */
   can_manage: boolean
   /** title:DateTime, format:date-time, description:When the library was created. */
   created_at: string
+  /** nullable:true, description:Description in Markdown, if set. */
+  description?: string | null
   /** Unique library identifier. */
   id: Uuid
   /** Display name, preserving the owner's capitalization. */
   name: string
   /** nullable:true, description:Organization owner; null for a personal library. */
   org_id?: Uuid
-  /** Opaque revision token required when renaming or deleting the library. */
+  /** Opaque revision token required when updating or deleting the library. */
   revision: string
   /** Application that created the library. Cannot be changed after creation. */
   source: KclProjectLibrarySource
@@ -11180,6 +11637,150 @@ export interface ProjectVersionSummaryResponseResultsPage {
 
 export type Projection = { type: 'orthographic' } | { type: 'perspective' }
 
+export interface ProjectionCurve {
+  /** Bounded 2D geometry. */
+  geometry: ProjectionCurveGeometry
+  /**
+   * {
+   *   "format": "uint32",
+   *   "minimum": 0,
+   *   "description": "Index of the split segment within its source section or silhouette. Response-local only; clients can use array positions for picking IDs."
+   * }
+   */
+  segment_index: number
+  /** Source topology/provenance. */
+  source: ProjectionCurveSource
+  /** Visible or hidden line classification. */
+  visibility: ProjectionCurveVisibility
+}
+
+export type ProjectionCurveGeometry =
+  | {
+      /** End point in local 2D coordinates. */
+      end: Point2d
+      /** Start point in local 2D coordinates. */
+      start: Point2d
+      type: 'line'
+    }
+  | {
+      /**
+       * {
+       *   "format": "double",
+       *   "description": "End angle in radians measured from local +X towards +Y."
+       * }
+       */
+      end_angle: number
+      /** Arc center in local 2D coordinates. */
+      origin: Point2d
+      /**
+       * {
+       *   "format": "double",
+       *   "description": "Positive arc radius in the same length unit as the center."
+       * }
+       */
+      radius: number
+      /**
+       * {
+       *   "format": "double",
+       *   "description": "Start angle in radians measured from local +X towards +Y."
+       * }
+       */
+      start_angle: number
+      type: 'circular_arc'
+      /**
+       * {
+       *   "default": "counterclockwise",
+       *   "description": "Direction of traversal from start_angle to end_angle. Defaults to counterclockwise. A full circle has an angular sweep of 2 pi; equal angles mean zero sweep."
+       * }
+       */
+      winding?: Winding
+    }
+  | {
+      /** Non-homogeneous control points in local 2D coordinates. */
+      control_points: Point2d[]
+      /**
+       * {
+       *   "format": "double"
+       * }
+       */
+      knot_vector: number[]
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "NURBS order (degree + 1), at least 2 and at most the control point count."
+       * }
+       */
+      order: number
+      type: 'nurbs'
+      /**
+       * {
+       *   "format": "double"
+       * }
+       */
+      weights?: number[]
+    }
+
+export type ProjectionCurveSource =
+  | {
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uuid",
+       *   "description": "Source edge UUID when available in the current execution."
+       * }
+       */
+      edge_id?: string
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "Source edge index on the requested body; always available."
+       * }
+       */
+      edge_index: number
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "Section of this edge split where it crosses the view tangent condition."
+       * }
+       */
+      section_index: number
+      type: 'edge'
+    }
+  | {
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uuid",
+       *   "description": "Source face UUID when available in the current execution."
+       * }
+       */
+      face_id?: string
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "Source face index on the requested body; always available."
+       * }
+       */
+      face_index: number
+      /**
+       * {
+       *   "format": "uint32",
+       *   "minimum": 0,
+       *   "description": "Distinct silhouette component of this face in this projection."
+       * }
+       */
+      silhouette_index: number
+      type: 'silhouette'
+    }
+
+export type ProjectionCurveVisibility = 'visible' | 'hidden'
+
+export type ProjectionHiddenLineMode = 'visible_only' | 'include_hidden'
+
 export interface PublicEmailMarketingConsentRequest {
   /** format:email, description:The email */
   email: string
@@ -11239,6 +11840,29 @@ export interface PublicProjectVoteResponse {
   /** Whether the authenticated viewer currently likes the project. */
   liked: boolean
 }
+
+export interface PurchaseOutcome {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Authentication details for this card, present only while action is required."
+   * }
+   */
+  client_secret?: string
+  /** format:int64, description:Total Zoo credits applied, in USD cents. */
+  credits_cents: number
+  /** Stable purchase identity shared with the Zoo invoice. */
+  payment_attempt_id: Uuid
+  /** Current payment state. */
+  status: PurchaseStatus
+}
+
+export type PurchaseStatus =
+  | 'requires_review'
+  | 'paid'
+  | 'requires_action'
+  | 'processing'
+  | 'declined'
 
 export interface QueryEntityType {
   /** How to reference the provided entity using face ids. */
@@ -11396,10 +12020,17 @@ export type RelativeTo = 'sketch_plane' | 'trajectory_curve'
 export interface RemoveSceneObjects {} /* Empty object */
 
 export interface RenameProjectLibraryRequest {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Markdown description. Omit to keep the current value or send null to clear it."
+   * }
+   */
+  description?: string | null
   /** Revision returned by the last library read. */
   expected_revision: string
-  /** New display name. */
-  name: string
+  /** nullable:true, description:New display name. Omit to keep the current name. */
+  name?: string
 }
 
 export interface Revolve {
@@ -12036,6 +12667,13 @@ export interface System {
 export interface TakeSnapshot {
   /** title:String, format:byte, description:Contents of the image. */
   contents: string
+}
+
+export type TessellationMode = 'visual' | 'accurate'
+
+export interface TessellationOptions {
+  /** default:accurate, description:Tessellation mode. Defaults to accurate. */
+  mode?: TessellationMode
 }
 
 export type TextToCadModel = 'cad' | 'kcl' | 'kcl_iteration'
@@ -13100,10 +13738,61 @@ export interface UpdateProjectLibraryRequest {
   /**
    * {
    *   "nullable": true,
+   *   "format": "uuid",
    *   "description": "Destination library; null leaves the project unassigned."
    * }
    */
-  library_id?: Uuid
+  library_id?: string
+}
+
+export type UpdateProjectRequest = {
+  /**
+   * {
+   *   "default": [],
+   *   "description": "Selected submission categories for the project. New assignments must be active; updates may retain already assigned inactive categories."
+   * }
+   */
+  category_ids?: Uuid[]
+  deleted_paths?: string[]
+  /** default:, description:User-facing description for the new project. */
+  description?: string
+  /**
+   * {
+   *   "default": "main.kcl",
+   *   "minLength": 1,
+   *   "description": "Relative project path matching an uploaded filename. Must be nonblank and cannot contain `..`."
+   * }
+   */
+  entrypoint_path?: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Optional optimistic concurrency token from the last project response."
+   * }
+   */
+  expected_revision?: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "uuid",
+   *   "description": "Optional destination library for a new project. Omitted or null leaves the project unassigned."
+   * }
+   */
+  library_id?: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Owner-controlled publication state.\n\nOn creation, omit or send null to start private. Replacement preserves the existing state."
+   * }
+   */
+  publication_status?: 'private' | 'draft' | 'null'
+  /**
+   * {
+   *   "minLength": 1,
+   *   "description": "User-facing title. Must contain at least one non-whitespace character."
+   * }
+   */
+  title: string
 }
 
 export interface UpdateShortlinkRequest {
@@ -13531,6 +14220,8 @@ export interface WebsiteSupportForm {
   /** nullable:true, description:Optional phone metadata. */
   phone?: string
 }
+
+export type Winding = 'counterclockwise' | 'clockwise'
 
 export type WorldCoordinateSystem = 'right_handed_up_z' | 'right_handed_up_y'
 
@@ -13978,6 +14669,8 @@ export interface Models {
   AddressPostalResponse: AddressPostalResponse
   AddressResponse: AddressResponse
   AddressResponseResultsPage: AddressResponseResultsPage
+  AddressVerificationFieldError: AddressVerificationFieldError
+  AddressVerificationResponse: AddressVerificationResponse
   AdjacencyInfo: AdjacencyInfo
   AggregateUsageCollectionThresholdBounds: AggregateUsageCollectionThresholdBounds
   AggregateUsageCollectionThresholdSet: AggregateUsageCollectionThresholdSet
@@ -14055,6 +14748,8 @@ export interface Models {
   CompanySize: CompanySize
   ComplementaryEdges: ComplementaryEdges
   ComponentTransform: ComponentTransform
+  CompressionType: CompressionType
+  ComputeOrthographicProjection: ComputeOrthographicProjection
   Conversation: Conversation
   ConversationResultsPage: ConversationResultsPage
   ConversionParams: ConversionParams
@@ -14067,7 +14762,9 @@ export interface Models {
   CreateOrgDataset: CreateOrgDataset
   CreatePlanarSurface: CreatePlanarSurface
   CreateProjectLibraryRequest: CreateProjectLibraryRequest
+  CreateProjectRequest: CreateProjectRequest
   CreateProjectShareLinkRequest: CreateProjectShareLinkRequest
+  CreateProjectVersionRequest: CreateProjectVersionRequest
   CreateProjectVersionResponse: CreateProjectVersionResponse
   CreateRegion: CreateRegion
   CreateRegionFromQueryPoint: CreateRegionFromQueryPoint
@@ -14147,9 +14844,25 @@ export interface Models {
   EntityType: EntityType
   Error: Error
   ErrorCode: ErrorCode
+  ExecutionArtifact: ExecutionArtifact
+  ExecutionArtifactResultsPage: ExecutionArtifactResultsPage
+  ExecutionArtifactsResponse: ExecutionArtifactsResponse
+  ExecutionInputArtifact: ExecutionInputArtifact
+  ExecutionInputBatch: ExecutionInputBatch
+  ExecutionInputUploadResponse: ExecutionInputUploadResponse
+  ExecutionJobCreateRequest: ExecutionJobCreateRequest
+  ExecutionJobInput: ExecutionJobInput
+  ExecutionJobOutput: ExecutionJobOutput
+  ExecutionJobResponse: ExecutionJobResponse
+  ExecutionJobResponseResultsPage: ExecutionJobResponseResultsPage
+  ExecutionJobSpecificationResponse: ExecutionJobSpecificationResponse
+  ExecutionJobStatus: ExecutionJobStatus
+  ExecutionLogResponse: ExecutionLogResponse
+  ExecutionLogStream: ExecutionLogStream
   Export: Export
   Export2d: Export2d
   Export3d: Export3d
+  Export3dFormat: Export3dFormat
   ExportFile: ExportFile
   ExtendPath: ExtendPath
   ExtendedUser: ExtendedUser
@@ -14174,7 +14887,12 @@ export interface Models {
   FactoryCustomerJobVersion: FactoryCustomerJobVersion
   FactoryCustomerJobVersionResultsPage: FactoryCustomerJobVersionResultsPage
   FactoryCustomerQuote: FactoryCustomerQuote
+  FactoryInvoiceDocument: FactoryInvoiceDocument
+  FactoryInvoiceLine: FactoryInvoiceLine
+  FactoryInvoiceSummary: FactoryInvoiceSummary
+  FactoryInvoiceSummaryResultsPage: FactoryInvoiceSummaryResultsPage
   FactoryJobResponse: FactoryJobResponse
+  FactoryPaymentAuthorization: FactoryPaymentAuthorization
   FactoryQuoteAcceptance: FactoryQuoteAcceptance
   FactoryQuoteDetail: FactoryQuoteDetail
   FactoryQuotePreview: FactoryQuotePreview
@@ -14205,6 +14923,7 @@ export interface Models {
   HighlightSetEntities: HighlightSetEntities
   HighlightSetEntity: HighlightSetEntity
   IceServer: IceServer
+  IdSortMode: IdSortMode
   IdpMetadataSource: IdpMetadataSource
   ImageFormat: ImageFormat
   ImportFile: ImportFile
@@ -14220,15 +14939,11 @@ export interface Models {
   KclCodeCompletionParams: KclCodeCompletionParams
   KclCodeCompletionRequest: KclCodeCompletionRequest
   KclCodeCompletionResponse: KclCodeCompletionResponse
+  KclExportFormat: KclExportFormat
   KclFile: KclFile
-  KclMigrationApplication: KclMigrationApplication
-  KclMigrationApplicationStatus: KclMigrationApplicationStatus
-  KclMigrationClientMessage: KclMigrationClientMessage
-  KclMigrationHistoryEntry: KclMigrationHistoryEntry
   KclMigrationOperation: KclMigrationOperation
   KclMigrationRequest: KclMigrationRequest
   KclMigrationResult: KclMigrationResult
-  KclMigrationServerMessage: KclMigrationServerMessage
   KclMigrationStatus: KclMigrationStatus
   KclMigrationTarget: KclMigrationTarget
   KclMigrationValidation: KclMigrationValidation
@@ -14353,6 +15068,7 @@ export interface Models {
   PhysicalProperties: PhysicalProperties
   PlanInterval: PlanInterval
   PlanStep: PlanStep
+  PlanarFrame: PlanarFrame
   PlaneIntersectAndProject: PlaneIntersectAndProject
   PlaneSetColor: PlaneSetColor
   PlyStorage: PlyStorage
@@ -14387,12 +15103,19 @@ export interface Models {
   ProjectVersionSummaryResponse: ProjectVersionSummaryResponse
   ProjectVersionSummaryResponseResultsPage: ProjectVersionSummaryResponseResultsPage
   Projection: Projection
+  ProjectionCurve: ProjectionCurve
+  ProjectionCurveGeometry: ProjectionCurveGeometry
+  ProjectionCurveSource: ProjectionCurveSource
+  ProjectionCurveVisibility: ProjectionCurveVisibility
+  ProjectionHiddenLineMode: ProjectionHiddenLineMode
   PublicEmailMarketingConsentRequest: PublicEmailMarketingConsentRequest
   PublicMailingListMembershipRequest: PublicMailingListMembershipRequest
   PublicProjectOwnerResponse: PublicProjectOwnerResponse
   PublicProjectResponse: PublicProjectResponse
   PublicProjectResponseResultsPage: PublicProjectResponseResultsPage
   PublicProjectVoteResponse: PublicProjectVoteResponse
+  PurchaseOutcome: PurchaseOutcome
+  PurchaseStatus: PurchaseStatus
   QueryEntityType: QueryEntityType
   QueryEntityTypeWithPoint: QueryEntityTypeWithPoint
   RawFile: RawFile
@@ -14497,6 +15220,8 @@ export interface Models {
   Sweep: Sweep
   System: System
   TakeSnapshot: TakeSnapshot
+  TessellationMode: TessellationMode
+  TessellationOptions: TessellationOptions
   TextToCadModel: TextToCadModel
   TextToCadMultiFileIterationBody: TextToCadMultiFileIterationBody
   TextToCadResponse: TextToCadResponse
@@ -14543,6 +15268,7 @@ export interface Models {
   UpdateOrgDataset: UpdateOrgDataset
   UpdateOrgDatasetSource: UpdateOrgDatasetSource
   UpdateProjectLibraryRequest: UpdateProjectLibraryRequest
+  UpdateProjectRequest: UpdateProjectRequest
   UpdateShortlinkRequest: UpdateShortlinkRequest
   UpdateUser: UpdateUser
   UploadOrgDatasetFilesResponse: UploadOrgDatasetFilesResponse
@@ -14562,6 +15288,7 @@ export interface Models {
   WebsiteCadUserInfoForm: WebsiteCadUserInfoForm
   WebsiteSalesForm: WebsiteSalesForm
   WebsiteSupportForm: WebsiteSupportForm
+  Winding: Winding
   WorldCoordinateSystem: WorldCoordinateSystem
   ZooProductSubscription: ZooProductSubscription
   ZooProductSubscriptionDowngradeReason: ZooProductSubscriptionDowngradeReason

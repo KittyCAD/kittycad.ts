@@ -14,6 +14,7 @@ interface MlCopilotWsParams {
   conversation_id?: string
   replay_attachment_mode?: MlCopilotReplayAttachmentMode
   replay_pagination?: boolean
+  replay_attachment_ids?: boolean
   pr?: number
 }
 
@@ -49,6 +50,7 @@ export default class MlCopilotWs {
    * @property {string} conversation_id Conversation to replay (UUID). Required when `replay` is `true`. (query)
    * @property {MlCopilotReplayAttachmentMode} replay_attachment_mode Controls whether replayed attachment payloads are sent in full or replaced with metadata that can be used with `FetchAttachments`. (query)
    * @property {boolean} replay_pagination Opt into paginated replay. Requires `replay=true`, a conversation, and `replay_attachment_mode=metadata_only`. Receives a first `ReplayPage` followed by older pages requested with `FetchReplayPage`. (query)
+   * @property {boolean} replay_attachment_ids Opt into logical attachment UUIDs on paginated metadata-only replay. (query)
    * @property {number} pr Optional Pull Request number to route traffic. (query)
    */
   static urlConstructFrom(functionNameParams: MlCopilotWsParams): URL {
@@ -58,6 +60,7 @@ export default class MlCopilotWs {
       conversation_id: functionNameParams.conversation_id,
       replay_attachment_mode: functionNameParams.replay_attachment_mode,
       replay_pagination: functionNameParams.replay_pagination,
+      replay_attachment_ids: functionNameParams.replay_attachment_ids,
       pr: functionNameParams.pr,
     })
     const url = path + qs

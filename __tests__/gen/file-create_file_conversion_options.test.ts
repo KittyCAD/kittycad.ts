@@ -14,6 +14,7 @@ async function example() {
       output_format: {
         created: 'Timestamp override.',
         storage: 'ascii',
+        tessellation: { mode: 'visual' },
         type: 'fbx',
       },
       src_format: {

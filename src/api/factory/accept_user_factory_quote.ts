@@ -15,7 +15,7 @@ interface AcceptUserFactoryQuoteInput {
 type AcceptUserFactoryQuoteReturn = FactoryQuoteAcceptance
 
 /**
- * Accept your current Factory quote and immediately charge your default card. Production starts only after successful payment.
+ * Recover an already-paid legacy Factory invoice. For new payments, use the quote payment endpoint.
  *
  * Tags: factory
  *
