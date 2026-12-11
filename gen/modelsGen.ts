@@ -21,6 +21,12 @@ async function main() {
   const schemas = spec.components.schemas as {
     [key: string]: OpenAPIV3.SchemaObject
   }
+  // These fields must distinguish an omitted description from an explicit null.
+  const libraryDescriptionSchemas = new Set([
+    schemas.CreateProjectLibraryRequest,
+    schemas.ProjectLibraryResponse,
+    schemas.RenameProjectLibraryRequest,
+  ])
   const typeReference: { [key: string]: string } = {}
   const typeNameReference: { [key: string]: string } = {}
   let template = ''
@@ -67,6 +73,17 @@ async function main() {
       const requiredSet = new Set((schema as any).required || [])
       const objectInner = Object.entries(schema.properties)
         .map(([key, subSchema]: [string, OpenAPIV3.SchemaObject]) => {
+          if (
+            libraryDescriptionSchemas.has(schema) &&
+            key === 'description' &&
+            subSchema.type === 'string' &&
+            subSchema.nullable
+          ) {
+            return addCommentInfo(
+              subSchema,
+              `${key}${requiredSet.has(key) ? '' : '?'}: string | null`
+            )
+          }
           if (!(subSchema.type === 'array') && !(subSchema.type === 'object')) {
             if (subSchema.allOf) {
               const ref = (subSchema.allOf[0] as any).$ref
@@ -198,7 +215,8 @@ async function main() {
     }
     if (schema.allOf) {
       const ref = (schema.allOf[0] as any).$ref
-      return `${namePart} ${typeReference[ref]}`
+      // A union member may reference a component generated later.
+      return `${namePart} ${typeReference[ref] ?? typeNameReference[ref] ?? 'unknown'}`
     }
     if (schema.type === 'array') {
       return `${namePart} ${makeTypeStringForNode(schema.items as any)}[]`

@@ -20,7 +20,7 @@ type GetProjectVersionThumbnailReturn = Response
  * @property {Client} [client] Optional client with auth token.
  * @property {Uuid} id Project identifier. (path)
  * @property {Uuid} version_id Requested version identifier. (path)
- * @returns {Promise<GetProjectVersionThumbnailReturn>} Response payload.
+ * @returns {Promise<GetProjectVersionThumbnailReturn>} The project thumbnail image.
  */
 export default async function get_project_version_thumbnail({
   client,

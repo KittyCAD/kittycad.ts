@@ -6,8 +6,10 @@ async function example() {
   const response = await projects.rename_project_library({
     id: '00000000-0000-0000-0000-000000000000',
     body: {
+      description:
+        'Markdown description. Omit to keep the current value or send null to clear it.',
       expected_revision: 'Revision returned by the last library read.',
-      name: 'New display name.',
+      name: 'New display name. Omit to keep the current name.',
     },
     client,
   })

@@ -8,6 +8,7 @@ import list_org_addresses from './api/addresses/list_org_addresses.js'
 import list_user_addresses from './api/addresses/list_user_addresses.js'
 import update_org_address from './api/addresses/update_org_address.js'
 import update_user_address from './api/addresses/update_user_address.js'
+import verify_user_address from './api/addresses/verify_user_address.js'
 import { list_org_addresses_pager } from './api/addresses/list_org_addresses.js'
 import { list_user_addresses_pager } from './api/addresses/list_user_addresses.js'
 export const addresses = {
@@ -23,6 +24,7 @@ export const addresses = {
   list_user_addresses_pager,
   update_org_address,
   update_user_address,
+  verify_user_address,
 }
 
 import get_api_call from './api/api-calls/get_api_call.js'
@@ -62,10 +64,30 @@ export const api_tokens = {
 }
 
 import ExecutorTerm from './api/executor/create_executor_term.js'
+import cancel_execution_job from './api/executor/cancel_execution_job.js'
+import create_execution_job from './api/executor/create_execution_job.js'
 import create_file_execution from './api/executor/create_file_execution.js'
+import download_execution_job_artifact from './api/executor/download_execution_job_artifact.js'
+import get_execution_job from './api/executor/get_execution_job.js'
+import get_execution_job_logs from './api/executor/get_execution_job_logs.js'
+import get_execution_job_specification from './api/executor/get_execution_job_specification.js'
+import list_execution_job_artifacts from './api/executor/list_execution_job_artifacts.js'
+import list_execution_jobs from './api/executor/list_execution_jobs.js'
+import upload_execution_input from './api/executor/upload_execution_input.js'
+import { list_execution_jobs_pager } from './api/executor/list_execution_jobs.js'
 export const executor = {
+  cancel_execution_job,
+  create_execution_job,
   create_executor_term: ExecutorTerm,
   create_file_execution,
+  download_execution_job_artifact,
+  get_execution_job,
+  get_execution_job_logs,
+  get_execution_job_specification,
+  list_execution_job_artifacts,
+  list_execution_jobs,
+  list_execution_jobs_pager,
+  upload_execution_input,
 }
 
 import accept_org_factory_quote from './api/factory/accept_org_factory_quote.js'
@@ -77,24 +99,32 @@ import create_user_factory_job from './api/factory/create_user_factory_job.js'
 import create_user_factory_job_version from './api/factory/create_user_factory_job_version.js'
 import decline_org_factory_quote from './api/factory/decline_org_factory_quote.js'
 import decline_user_factory_quote from './api/factory/decline_user_factory_quote.js'
+import get_org_factory_invoice from './api/factory/get_org_factory_invoice.js'
 import get_org_factory_job from './api/factory/get_org_factory_job.js'
 import get_org_factory_job_file from './api/factory/get_org_factory_job_file.js'
 import get_org_factory_job_thumbnail from './api/factory/get_org_factory_job_thumbnail.js'
 import get_org_factory_quote from './api/factory/get_org_factory_quote.js'
 import get_user_factory_finishes from './api/factory/get_user_factory_finishes.js'
+import get_user_factory_invoice from './api/factory/get_user_factory_invoice.js'
 import get_user_factory_job from './api/factory/get_user_factory_job.js'
 import get_user_factory_job_file from './api/factory/get_user_factory_job_file.js'
 import get_user_factory_job_thumbnail from './api/factory/get_user_factory_job_thumbnail.js'
 import get_user_factory_materials from './api/factory/get_user_factory_materials.js'
 import get_user_factory_quote from './api/factory/get_user_factory_quote.js'
+import list_org_factory_invoices from './api/factory/list_org_factory_invoices.js'
 import list_org_factory_job_versions from './api/factory/list_org_factory_job_versions.js'
 import list_org_factory_jobs from './api/factory/list_org_factory_jobs.js'
+import list_user_factory_invoices from './api/factory/list_user_factory_invoices.js'
 import list_user_factory_job_versions from './api/factory/list_user_factory_job_versions.js'
 import list_user_factory_jobs from './api/factory/list_user_factory_jobs.js'
+import pay_org_factory_quote from './api/factory/pay_org_factory_quote.js'
+import pay_user_factory_quote from './api/factory/pay_user_factory_quote.js'
 import { get_user_factory_finishes_pager } from './api/factory/get_user_factory_finishes.js'
 import { get_user_factory_materials_pager } from './api/factory/get_user_factory_materials.js'
+import { list_org_factory_invoices_pager } from './api/factory/list_org_factory_invoices.js'
 import { list_org_factory_job_versions_pager } from './api/factory/list_org_factory_job_versions.js'
 import { list_org_factory_jobs_pager } from './api/factory/list_org_factory_jobs.js'
+import { list_user_factory_invoices_pager } from './api/factory/list_user_factory_invoices.js'
 import { list_user_factory_job_versions_pager } from './api/factory/list_user_factory_job_versions.js'
 import { list_user_factory_jobs_pager } from './api/factory/list_user_factory_jobs.js'
 export const factory = {
@@ -107,26 +137,34 @@ export const factory = {
   create_user_factory_job_version,
   decline_org_factory_quote,
   decline_user_factory_quote,
+  get_org_factory_invoice,
   get_org_factory_job,
   get_org_factory_job_file,
   get_org_factory_job_thumbnail,
   get_org_factory_quote,
   get_user_factory_finishes,
   get_user_factory_finishes_pager,
+  get_user_factory_invoice,
   get_user_factory_job,
   get_user_factory_job_file,
   get_user_factory_job_thumbnail,
   get_user_factory_materials,
   get_user_factory_materials_pager,
   get_user_factory_quote,
+  list_org_factory_invoices,
+  list_org_factory_invoices_pager,
   list_org_factory_job_versions,
   list_org_factory_job_versions_pager,
   list_org_factory_jobs,
   list_org_factory_jobs_pager,
+  list_user_factory_invoices,
+  list_user_factory_invoices_pager,
   list_user_factory_job_versions,
   list_user_factory_job_versions_pager,
   list_user_factory_jobs,
   list_user_factory_jobs_pager,
+  pay_org_factory_quote,
+  pay_user_factory_quote,
 }
 
 import create_file_bounding_box from './api/file/create_file_bounding_box.js'
@@ -165,7 +203,6 @@ export const meta = {
   ping,
 }
 
-import KclMigrationWs from './api/ml/kcl_migration_ws.js'
 import MlCopilotWs from './api/ml/ml_copilot_ws.js'
 import MlReasoningWs from './api/ml/ml_reasoning_ws.js'
 import create_custom_model from './api/ml/create_custom_model.js'
@@ -173,6 +210,7 @@ import create_kcl_code_completions from './api/ml/create_kcl_code_completions.js
 import create_proprietary_to_kcl from './api/ml/create_proprietary_to_kcl.js'
 import create_text_to_cad_part_feedback from './api/ml/create_text_to_cad_part_feedback.js'
 import get_custom_model from './api/ml/get_custom_model.js'
+import get_kcl_migration_original from './api/ml/get_kcl_migration_original.js'
 import get_text_to_cad_part_for_user from './api/ml/get_text_to_cad_part_for_user.js'
 import list_conversations_for_user from './api/ml/list_conversations_for_user.js'
 import list_text_to_cad_parts_for_user from './api/ml/list_text_to_cad_parts_for_user.js'
@@ -185,8 +223,8 @@ export const ml = {
   create_proprietary_to_kcl,
   create_text_to_cad_part_feedback,
   get_custom_model,
+  get_kcl_migration_original,
   get_text_to_cad_part_for_user,
-  kcl_migration_ws: KclMigrationWs,
   list_conversations_for_user,
   list_conversations_for_user_pager,
   list_text_to_cad_parts_for_user,
@@ -363,6 +401,7 @@ import redirect_payment_method_portal_link_for_org from './api/payments/redirect
 import redirect_payment_method_portal_link_for_user from './api/payments/redirect_payment_method_portal_link_for_user.js'
 import reset_org_usage_collection_threshold from './api/payments/reset_org_usage_collection_threshold.js'
 import reset_user_usage_collection_threshold from './api/payments/reset_user_usage_collection_threshold.js'
+import set_default_payment_method_for_org from './api/payments/set_default_payment_method_for_org.js'
 import set_default_payment_method_for_user from './api/payments/set_default_payment_method_for_user.js'
 import set_org_usage_collection_threshold from './api/payments/set_org_usage_collection_threshold.js'
 import set_user_usage_collection_threshold from './api/payments/set_user_usage_collection_threshold.js'
@@ -407,6 +446,7 @@ export const payments = {
   redirect_payment_method_portal_link_for_user,
   reset_org_usage_collection_threshold,
   reset_user_usage_collection_threshold,
+  set_default_payment_method_for_org,
   set_default_payment_method_for_user,
   set_org_usage_collection_threshold,
   set_user_usage_collection_threshold,
@@ -612,6 +652,8 @@ export type {
   AddressPostalResponse,
   AddressResponse,
   AddressResponseResultsPage,
+  AddressVerificationFieldError,
+  AddressVerificationResponse,
   AdjacencyInfo,
   AggregateUsageCollectionThresholdBounds,
   AggregateUsageCollectionThresholdSet,
@@ -689,6 +731,8 @@ export type {
   CompanySize,
   ComplementaryEdges,
   ComponentTransform,
+  CompressionType,
+  ComputeOrthographicProjection,
   Conversation,
   ConversationResultsPage,
   ConversionParams,
@@ -701,7 +745,9 @@ export type {
   CreateOrgDataset,
   CreatePlanarSurface,
   CreateProjectLibraryRequest,
+  CreateProjectRequest,
   CreateProjectShareLinkRequest,
+  CreateProjectVersionRequest,
   CreateProjectVersionResponse,
   CreateRegion,
   CreateRegionFromQueryPoint,
@@ -781,9 +827,25 @@ export type {
   EntityType,
   Error as ApiErrorBody,
   ErrorCode,
+  ExecutionArtifact,
+  ExecutionArtifactResultsPage,
+  ExecutionArtifactsResponse,
+  ExecutionInputArtifact,
+  ExecutionInputBatch,
+  ExecutionInputUploadResponse,
+  ExecutionJobCreateRequest,
+  ExecutionJobInput,
+  ExecutionJobOutput,
+  ExecutionJobResponse,
+  ExecutionJobResponseResultsPage,
+  ExecutionJobSpecificationResponse,
+  ExecutionJobStatus,
+  ExecutionLogResponse,
+  ExecutionLogStream,
   Export,
   Export2d,
   Export3d,
+  Export3dFormat,
   ExportFile,
   ExtendPath,
   ExtendedUser,
@@ -808,7 +870,12 @@ export type {
   FactoryCustomerJobVersion,
   FactoryCustomerJobVersionResultsPage,
   FactoryCustomerQuote,
+  FactoryInvoiceDocument,
+  FactoryInvoiceLine,
+  FactoryInvoiceSummary,
+  FactoryInvoiceSummaryResultsPage,
   FactoryJobResponse,
+  FactoryPaymentAuthorization,
   FactoryQuoteAcceptance,
   FactoryQuoteDetail,
   FactoryQuotePreview,
@@ -839,6 +906,7 @@ export type {
   HighlightSetEntities,
   HighlightSetEntity,
   IceServer,
+  IdSortMode,
   IdpMetadataSource,
   ImageFormat,
   ImportFile,
@@ -854,15 +922,11 @@ export type {
   KclCodeCompletionParams,
   KclCodeCompletionRequest,
   KclCodeCompletionResponse,
+  KclExportFormat,
   KclFile,
-  KclMigrationApplication,
-  KclMigrationApplicationStatus,
-  KclMigrationClientMessage,
-  KclMigrationHistoryEntry,
   KclMigrationOperation,
   KclMigrationRequest,
   KclMigrationResult,
-  KclMigrationServerMessage,
   KclMigrationStatus,
   KclMigrationTarget,
   KclMigrationValidation,
@@ -987,6 +1051,7 @@ export type {
   PhysicalProperties,
   PlanInterval,
   PlanStep,
+  PlanarFrame,
   PlaneIntersectAndProject,
   PlaneSetColor,
   PlyStorage,
@@ -1021,12 +1086,19 @@ export type {
   ProjectVersionSummaryResponse,
   ProjectVersionSummaryResponseResultsPage,
   Projection,
+  ProjectionCurve,
+  ProjectionCurveGeometry,
+  ProjectionCurveSource,
+  ProjectionCurveVisibility,
+  ProjectionHiddenLineMode,
   PublicEmailMarketingConsentRequest,
   PublicMailingListMembershipRequest,
   PublicProjectOwnerResponse,
   PublicProjectResponse,
   PublicProjectResponseResultsPage,
   PublicProjectVoteResponse,
+  PurchaseOutcome,
+  PurchaseStatus,
   QueryEntityType,
   QueryEntityTypeWithPoint,
   RawFile,
@@ -1131,6 +1203,8 @@ export type {
   Sweep,
   System,
   TakeSnapshot,
+  TessellationMode,
+  TessellationOptions,
   TextToCadModel,
   TextToCadMultiFileIterationBody,
   TextToCadResponse,
@@ -1177,6 +1251,7 @@ export type {
   UpdateOrgDataset,
   UpdateOrgDatasetSource,
   UpdateProjectLibraryRequest,
+  UpdateProjectRequest,
   UpdateShortlinkRequest,
   UpdateUser,
   UploadOrgDatasetFilesResponse,
@@ -1196,6 +1271,7 @@ export type {
   WebsiteCadUserInfoForm,
   WebsiteSalesForm,
   WebsiteSupportForm,
+  Winding,
   WorldCoordinateSystem,
   ZooProductSubscription,
   ZooProductSubscriptionDowngradeReason,

@@ -5,6 +5,7 @@ const client = new Client()
 async function example() {
   const response = await projects.create_project_library({
     body: {
+      description: 'Optional description in Markdown.',
       name: 'Display name for the library.',
       scope: 'personal',
       source: 'zds',
