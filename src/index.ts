@@ -1285,6 +1285,9 @@ export type {
   ZookeeperTurnUsageStage,
   ZoomToFit,
 } from './models.js'
+export type ModelingCmdByType = {
+  [Cmd in import('./models.js').ModelingCmd as Cmd['type']]: Cmd
+}
 export { Client } from './client.js'
 export { ApiError } from './errors.js'
 export { Pager, createPager } from './pagination.js'

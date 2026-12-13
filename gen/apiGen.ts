@@ -953,6 +953,7 @@ export default async function apiGen(lookup: Record<string, string>) {
       )} } from './models.js';\n`
     }
   }
+  indexFileString += `export type ModelingCmdByType = { [Cmd in import('./models.js').ModelingCmd as Cmd['type']]: Cmd };\n`
   indexFileString += `export { Client} from './client.js';\n`
   indexFileString += `export { ApiError } from './errors.js';\n`
   indexFileString += `export { Pager, createPager } from './pagination.js';\n`
