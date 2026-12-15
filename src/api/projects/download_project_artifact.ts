@@ -10,7 +10,7 @@ interface DownloadProjectArtifactInput {
   artifact_id: Uuid
 }
 
-type DownloadProjectArtifactReturn = unknown
+type DownloadProjectArtifactReturn = Response
 
 /**
  * Download the exact contents of an artifact belonging to a saved project version.
@@ -48,6 +48,5 @@ export default async function download_project_artifact({
   const _fetch = client?.fetch || fetch
   const response = await _fetch(fullUrl, fetchOptions)
   await throwIfNotOk(response)
-  const result = (await response.json()) as DownloadProjectArtifactReturn
-  return result
+  return response
 }

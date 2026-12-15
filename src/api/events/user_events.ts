@@ -7,7 +7,7 @@ interface UserEventsInput {
   client?: Client
 }
 
-type UserEventsReturn = unknown
+type UserEventsReturn = Response
 
 /**
  * Listen for project changes.
@@ -47,6 +47,5 @@ export default async function user_events(
   const _fetch = client?.fetch || fetch
   const response = await _fetch(fullUrl, fetchOptions)
   await throwIfNotOk(response)
-  const result = (await response.json()) as UserEventsReturn
-  return result
+  return response
 }

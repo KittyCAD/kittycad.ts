@@ -1,5 +1,7 @@
 import { vi } from 'vitest'
 import { Client } from '../src/client'
+import userEvents from '../src/api/events/user_events'
+import downloadProjectArtifact from '../src/api/projects/download_project_artifact'
 import downloadProject from '../src/api/projects/download_project'
 import downloadPublicProject from '../src/api/projects/download_public_project'
 import downloadProjectVersion from '../src/api/projects/download_project_version'
@@ -10,6 +12,11 @@ import getProjectVersionThumbnail from '../src/api/projects/get_project_version_
 const id = '00000000-0000-0000-0000-000000000001'
 const version_id = '00000000-0000-0000-0000-000000000002'
 const endpoints = [
+  {
+    name: 'version artifact',
+    call: (client: Client) =>
+      downloadProjectArtifact({ client, id, version_id, artifact_id: id }),
+  },
   {
     name: 'owner archive',
     call: (client: Client) => downloadProject({ client, id, format: 'zip' }),
@@ -99,4 +106,15 @@ describe.each(endpoints)('$name', ({ call }) => {
       vi.useRealTimers()
     }
   })
+})
+
+it('returns the live project event stream without reading its body', async () => {
+  const response = new Response('event: ready\ndata: {}\n\n', {
+    headers: { 'content-type': 'text/event-stream' },
+  })
+  const client = new Client({ fetch: async () => response })
+  const result = await userEvents({ client })
+  expect(result).toBe(response)
+  expect(result.bodyUsed).toBe(false)
+  await result.body?.cancel()
 })
