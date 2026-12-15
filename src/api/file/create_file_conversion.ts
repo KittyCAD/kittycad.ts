@@ -19,7 +19,7 @@ type CreateFileConversionReturn = FileConversion
 /**
  * Convert CAD file with defaults.
  *
- * If you wish to specify the conversion options, use the `/file/conversion` endpoint instead.
+ * This endpoint does not accept KCL as a source format. If you wish to specify the conversion options, use the `/file/conversion` endpoint instead.
  *
  * Convert a CAD file from one format to another. If the file being converted is larger than 25MB, it will be performed asynchronously.
  *

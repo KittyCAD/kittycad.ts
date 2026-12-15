@@ -14,6 +14,7 @@ interface Oauth2AuthorizeInput {
   redirect_uri: string
   state: string
   scope?: OAuth2Scopes
+  resource?: string
   code_challenge: string
   code_challenge_method: OAuth2CodeChallengeMethod
 }
@@ -28,10 +29,11 @@ type Oauth2AuthorizeReturn = unknown
  * @param params Function parameters.
  * @property {Client} [client] Optional client with auth token.
  * @property {OAuth2AuthorizationResponseType} response_type The OAuth response type. (query)
- * @property {string} client_id The OAuth app client ID. (query)
+ * @property {string} client_id A registered client UUID or its approved HTTPS client metadata URL. (query)
  * @property {string} redirect_uri The redirect URI for the client. (query)
  * @property {string} state Opaque client state to round-trip back to the client. (query)
  * @property {OAuth2Scopes} scope The requested OAuth scopes. (query)
+ * @property {string} resource The canonical URL of the target resource (RFC 8707). (query)
  * @property {string} code_challenge The PKCE code challenge. (query)
  * @property {OAuth2CodeChallengeMethod} code_challenge_method The PKCE challenge method. (query)
  * @returns {Promise<Oauth2AuthorizeReturn>} Temporary Redirect
@@ -43,6 +45,7 @@ export default async function oauth2_authorize({
   redirect_uri,
   state,
   scope,
+  resource,
   code_challenge,
   code_challenge_method,
 }: Oauth2AuthorizeInput): Promise<Oauth2AuthorizeReturn> {
@@ -53,6 +56,7 @@ export default async function oauth2_authorize({
     redirect_uri: redirect_uri,
     state: state,
     scope: scope,
+    resource: resource,
     code_challenge: code_challenge,
     code_challenge_method: code_challenge_method,
   })

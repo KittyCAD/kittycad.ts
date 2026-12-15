@@ -31,6 +31,8 @@ interface MlCopilotWsParams {
  *
  * The general use-case is to fire off `{ type: "user", content: "my prompt goes here" }` messages and interpret the various message types that return.
  *
+ * Fresh user message content is limited to 5,000 UTF-16 code units, matching JavaScript string length. Larger prompts receive an error before a turn starts; send larger text through `additional_files` instead. Attached files, project context, and replayed conversation history are outside this limit.
+ *
  * Notable behavior: **ONLY KCL IS RETURNED.** It's a common misunderstanding that Zookeeper returns models in formats such as STEP and STL directly. This is incorrect. All outputs are in KCL, which can then be fed into the [Engine API](/docs/developer-tools/engine-api) (specifically the `exec_kcl_project` command) or the [Zoo CLI](/docs/developer-tools/cli/manual) (`zoo kcl snapshot ...`).
  *
  * In the future we may add a more direct method, but you can always rely on those.

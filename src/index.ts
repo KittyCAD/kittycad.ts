@@ -63,6 +63,9 @@ export const api_tokens = {
   list_api_tokens_for_user_pager,
 }
 
+import user_events from './api/events/user_events.js'
+export const events = { user_events }
+
 import ExecutorTerm from './api/executor/create_executor_term.js'
 import cancel_execution_job from './api/executor/cancel_execution_job.js'
 import create_execution_job from './api/executor/create_execution_job.js'
@@ -459,6 +462,7 @@ export const payments = {
 }
 
 import create_project from './api/projects/create_project.js'
+import create_project_artifacts from './api/projects/create_project_artifacts.js'
 import create_project_library from './api/projects/create_project_library.js'
 import create_project_share_link from './api/projects/create_project_share_link.js'
 import create_project_version from './api/projects/create_project_version.js'
@@ -469,15 +473,18 @@ import delete_project_organization from './api/projects/delete_project_organizat
 import delete_project_share_link from './api/projects/delete_project_share_link.js'
 import delete_public_project_vote from './api/projects/delete_public_project_vote.js'
 import download_project from './api/projects/download_project.js'
+import download_project_artifact from './api/projects/download_project_artifact.js'
 import download_project_version from './api/projects/download_project_version.js'
 import download_public_project from './api/projects/download_public_project.js'
 import get_project from './api/projects/get_project.js'
+import get_project_artifact from './api/projects/get_project_artifact.js'
 import get_project_thumbnail from './api/projects/get_project_thumbnail.js'
 import get_project_version from './api/projects/get_project_version.js'
 import get_project_version_thumbnail from './api/projects/get_project_version_thumbnail.js'
 import get_public_project from './api/projects/get_public_project.js'
 import get_public_project_thumbnail from './api/projects/get_public_project_thumbnail.js'
 import list_library_projects from './api/projects/list_library_projects.js'
+import list_project_artifacts from './api/projects/list_project_artifacts.js'
 import list_project_categories from './api/projects/list_project_categories.js'
 import list_project_libraries from './api/projects/list_project_libraries.js'
 import list_project_share_links from './api/projects/list_project_share_links.js'
@@ -491,6 +498,7 @@ import update_project from './api/projects/update_project.js'
 import update_project_library from './api/projects/update_project_library.js'
 import update_project_organization from './api/projects/update_project_organization.js'
 import { list_library_projects_pager } from './api/projects/list_library_projects.js'
+import { list_project_artifacts_pager } from './api/projects/list_project_artifacts.js'
 import { list_project_categories_pager } from './api/projects/list_project_categories.js'
 import { list_project_libraries_pager } from './api/projects/list_project_libraries.js'
 import { list_project_share_links_pager } from './api/projects/list_project_share_links.js'
@@ -499,6 +507,7 @@ import { list_projects_pager } from './api/projects/list_projects.js'
 import { list_public_projects_pager } from './api/projects/list_public_projects.js'
 export const projects = {
   create_project,
+  create_project_artifacts,
   create_project_library,
   create_project_share_link,
   create_project_version,
@@ -509,9 +518,11 @@ export const projects = {
   delete_project_share_link,
   delete_public_project_vote,
   download_project,
+  download_project_artifact,
   download_project_version,
   download_public_project,
   get_project,
+  get_project_artifact,
   get_project_thumbnail,
   get_project_version,
   get_project_version_thumbnail,
@@ -519,6 +530,8 @@ export const projects = {
   get_public_project_thumbnail,
   list_library_projects,
   list_library_projects_pager,
+  list_project_artifacts,
+  list_project_artifacts_pager,
   list_project_categories,
   list_project_categories_pager,
   list_project_libraries,
@@ -659,6 +672,11 @@ export type {
   AggregateUsageCollectionThresholdSet,
   AggregateUsageCollectionThresholdSource,
   AggregateUsageCollectionThresholdView,
+  AnchorCreate,
+  AnchorCreateParams,
+  AnchorLocation,
+  AnchorOrientation,
+  AnchorTransform,
   Angle,
   AnnotationBasicDimension,
   AnnotationFeatureControl,
@@ -667,7 +685,9 @@ export type {
   AnnotationLineEndOptions,
   AnnotationMbdBasicDimension,
   AnnotationMbdControlFrame,
+  AnnotationMbdDimensionCutType,
   AnnotationMbdLeaderPosition,
+  AnnotationMbdToleranceDisplay,
   AnnotationOptions,
   AnnotationTextAlignmentX,
   AnnotationTextAlignmentY,
@@ -680,10 +700,17 @@ export type {
   ApiCallWithPriceResultsPage,
   ApiEndpoint,
   ApiError as ApiErrorModel,
+  ApiEvent,
   ApiToken,
   ApiTokenResultsPage,
   ApiTokenUuid,
   ApiTokenWithFullToken,
+  ArtifactUploadSpec,
+  AssemblyComponentPlacement,
+  AssemblyDefinitionCreate,
+  AssemblyPose,
+  AssemblySolve,
+  AssemblySolveStatus,
   AsyncApiCallOutput,
   AttachmentRef,
   AuthApiKeyResponse,
@@ -740,6 +767,7 @@ export type {
   CountryCode,
   Coupon,
   CreateAddressRequest,
+  CreateArtifactsRequest,
   CreateCustomModel,
   CreateOAuth2AppRequest,
   CreateOrgDataset,
@@ -759,6 +787,7 @@ export type {
   CurveGetControlPoints,
   CurveGetEndPoints,
   CurveGetType,
+  CurveLocation,
   CurveSetConstraint,
   CurveType,
   CurveTypeDebug,
@@ -908,6 +937,7 @@ export type {
   IceServer,
   IdSortMode,
   IdpMetadataSource,
+  IgesImportTargetRepresentation,
   ImageFormat,
   ImportFile,
   ImportFiles,
@@ -946,6 +976,9 @@ export type {
   MakeOffsetPath,
   MakePlane,
   Mass,
+  Mate,
+  MateTarget,
+  MateType,
   MbdSymbol,
   Method,
   MirrorAcross,
@@ -953,6 +986,8 @@ export type {
   MlCopilotClientCommand,
   MlCopilotClientCommandStatus,
   MlCopilotClientMessage,
+  MlCopilotCloudProject,
+  MlCopilotCloudSaveReceipt,
   MlCopilotFile,
   MlCopilotModeOption,
   MlCopilotProjectRevision,
@@ -1030,6 +1065,8 @@ export type {
   OutputFile,
   OutputFormat2d,
   OutputFormat3d,
+  PartDefinitionCreate,
+  PartInstanceCreateParams,
   PathCommand,
   PathComponentConstraintBound,
   PathComponentConstraintType,
@@ -1063,10 +1100,13 @@ export type {
   ProjectAccessResponse,
   ProjectAccessScope,
   ProjectArchiveFormat,
+  ProjectArtifact,
+  ProjectArtifactResultsPage,
   ProjectCategoryResponse,
   ProjectCategoryResponseResultsPage,
   ProjectDownloadErrorResponse,
   ProjectEntityToPlane,
+  ProjectFileChange,
   ProjectFileResponse,
   ProjectLibraryResponse,
   ProjectLibraryResponseResultsPage,
@@ -1198,6 +1238,7 @@ export type {
   SurfaceBlend,
   SurfaceCreated,
   SurfaceEdgeReference,
+  SurfaceLocation,
   Sweep,
   System,
   TakeSnapshot,
@@ -1269,6 +1310,7 @@ export type {
   WebsiteCadUserInfoForm,
   WebsiteSalesForm,
   WebsiteSupportForm,
+  WhichEdge,
   Winding,
   WorldCoordinateSystem,
   ZooProductSubscription,
