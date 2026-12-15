@@ -26,7 +26,7 @@ type ListPublicProjectsReturn = PublicProjectResponseResultsPage
  * @property {Client} [client] Optional client with auth token.
  * @property {number} limit Maximum number of items returned by a single call (query)
  * @property {string} page_token Token returned by previous call to retrieve the subsequent page (query)
- * @property {Uuid} category_id Return only projects assigned to this category. Omit to return all categories. (query)
+ * @property {Uuid} category_id Filter by category UUID on the first request. Omit for all public projects. Invalid UUIDs return HTTP 400. Unknown UUIDs return an empty page. Inactive categories still match projects assigned to them. (query)
  * @returns {Promise<ListPublicProjectsReturn>} successful operation
  *
  * Possible return types: PublicProjectResponseResultsPage

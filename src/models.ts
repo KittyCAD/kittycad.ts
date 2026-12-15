@@ -266,6 +266,76 @@ export interface AggregateUsageCollectionThresholdView {
   version: number
 }
 
+export interface AnchorCreate {} /* Empty object */
+
+export interface AnchorCreateParams {
+  /** Where to place the anchor */
+  location: AnchorLocation
+  /** How to orient the anchor */
+  orientation: AnchorOrientation
+  /** default:[], description:These will get applied in order. */
+  transforms?: AnchorTransform[]
+}
+
+export type AnchorLocation =
+  | {
+      face: {
+        /** format:uuid, description:A specific face. */
+        face_id: string
+        /** A specific location on the face. */
+        location: SurfaceLocation
+      }
+    }
+  | {
+      edge: {
+        /** A specific location on the edge. */
+        location: CurveLocation
+        /** A specific edge. */
+        which_edge: WhichEdge
+      }
+    }
+
+export type AnchorOrientation =
+  | {
+      face_normal: {
+        /** format:uuid, description:The face that supplies the normal. */
+        entity_id: string
+      }
+    }
+  | {
+      edge_direction: {
+        /** The edge that supplies the direction. */
+        which_edge: WhichEdge
+      }
+    }
+
+export type AnchorTransform =
+  | { flip_z: Record<string, unknown> }
+  | {
+      rotate_about_x: {
+        /** format:double, description:The rotation angle in degrees. */
+        degrees: number
+      }
+    }
+  | {
+      rotate_about_y: {
+        /** format:double, description:The rotation angle in degrees. */
+        degrees: number
+      }
+    }
+  | {
+      rotate_about_z: {
+        /** format:double, description:The rotation angle in degrees. */
+        degrees: number
+      }
+    }
+  | {
+      translate: {
+        /** The displacement along the anchor's local axes. */
+        vector: Point3d
+      }
+    }
+
 export interface Angle {
   /** What unit is the measurement? */
   unit: UnitAngle
@@ -557,8 +627,22 @@ export interface AnnotationMbdBasicDimension {
    * }
    */
   symbol?: MbdSymbol
-  /** nullable:true, format:double, description:The tolerance of the dimension */
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "double",
+   *   "description": "Deprecated; please use `tolerances` instead for both asymmetric and symmetric tolerance needs"
+   * }
+   */
   tolerance?: number
+  /** default:plus_minus, description:Tolerance display type, defaults to PlusMinus */
+  tolerance_display?: AnnotationMbdToleranceDisplay
+  /**
+   * {
+   *   "format": "double"
+   * }
+   */
+  tolerances?: number[]
 }
 
 export interface AnnotationMbdControlFrame {
@@ -609,6 +693,8 @@ export interface AnnotationMbdControlFrame {
   tolerance: number
 }
 
+export type AnnotationMbdDimensionCutType = 'flat' | 'fillet'
+
 export type AnnotationMbdLeaderPosition =
   | {
       normalized_pos: {
@@ -618,7 +704,15 @@ export type AnnotationMbdLeaderPosition =
     }
   | { centroid: Record<string, unknown> }
   | { step_from: Record<string, unknown> }
+  | {
+      cut_depth_from: {
+        /** The geometry of the cut face, which determines how the depth is measured. */
+        cut_type: AnnotationMbdDimensionCutType
+      }
+    }
   | { auto: Record<string, unknown> }
+
+export type AnnotationMbdToleranceDisplay = 'plus_minus' | 'limits'
 
 export interface AnnotationOptions {
   /** nullable:true, description:Color to render the annotation */
@@ -838,6 +932,113 @@ export interface ApiError {
   message: string
 }
 
+export type ApiEvent =
+  | {
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Changed and removed files, or null when a full manifest refresh is needed."
+       * }
+       */
+      changes?: ProjectFileChange[]
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uuid",
+       *   "description": "Version used as the base for the changes, absent on creation."
+       * }
+       */
+      parent_revision?: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      revision: Uuid
+      type: 'project_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_metadata_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_access_changed'
+    }
+  | {
+      /**
+       * {
+       *   "format": "date-time"
+       * }
+       */
+      created_at: string
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      id: Uuid
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Uuid"
+       * }
+       */
+      project_id: Uuid
+      type: 'project_deleted'
+    }
+
 export interface ApiToken {
   /** title:DateTime, format:date-time, description:The date and time the API token was created. */
   created_at: string
@@ -887,6 +1088,86 @@ export interface ApiTokenWithFullToken {
   /** The ID of the user that owns the API token. */
   user_id: Uuid
 }
+
+export interface ArtifactUploadSpec {
+  /** MIME type of the submitted bytes. */
+  content_type: string
+  /**
+   * {
+   *   "minLength": 1,
+   *   "maxLength": 64,
+   *   "description": "Extensible output family, such as snapshot, gltf, kcl_artifact_graph, or test_report."
+   * }
+   */
+  kind: string
+  metadata: unknown
+  /** minLength:1, maxLength:255, description:Logical output name, unique within this upload. */
+  name: string
+}
+
+export interface AssemblyComponentPlacement {
+  rotation: {
+    /**
+     * {
+     *   "format": "double"
+     * }
+     */
+    w: number
+    /**
+     * {
+     *   "format": "double"
+     * }
+     */
+    x: number
+    /**
+     * {
+     *   "format": "double"
+     * }
+     */
+    y: number
+    /**
+     * {
+     *   "format": "double"
+     * }
+     */
+    z: number
+  }
+  /** The part instance's origin in the assembly's coordinate system. Each coordinate is in millimeters on the wire. */
+  translation: Point3d
+}
+
+export interface AssemblyDefinitionCreate {} /* Empty object */
+
+export interface AssemblyPose {
+  /** The placement of each specified part instance, keyed by its ID. */
+  placements: { [key: string]: AssemblyComponentPlacement }
+  /**
+   * {
+   *   "format": "uuid",
+   *   "description": "The client-assigned ID of the pose within the assembly definition."
+   * }
+   */
+  pose_id: string
+}
+
+export interface AssemblySolve {
+  /** The resulting pose, stored under the request's `pose_id_result` in the assembly definition. */
+  pose: AssemblyPose
+  /**
+   * {
+   *   "format": "uuid",
+   *   "description": "The ID of the starting pose supplied as `pose_id_initial` in the request."
+   * }
+   */
+  pose_id_initial: string
+  /** The outcome selected by the engine. */
+  status: AssemblySolveStatus
+}
+
+export type AssemblySolveStatus =
+  | 'satisfied'
+  | 'overconstrained'
+  | 'attempt_limit'
 
 export type AsyncApiCallOutput =
   | {
@@ -1911,11 +2192,7 @@ export interface ClosestEdge {
 export type CodeLanguage = 'go' | 'python' | 'node'
 
 export type CodeOption =
-  /** `CodeOption`
-
-<details><summary>JSON schema</summary>
-
-```json { "type": "string", "enum": [ "parse", "mock_execute", "execute" ] } ``` </details> */
+  /** `CodeOption` */
   'parse' | 'mock_execute' | 'execute'
 
 export interface CodeOutput {
@@ -2095,6 +2372,17 @@ export interface CreateAddressRequest {
   label?: string
   /** Postal destination. Accepts zip or postal_code. */
   postal: AddressDetails
+}
+
+export interface CreateArtifactsRequest {
+  /**
+   * {
+   *   "minItems": 1,
+   *   "maxItems": 32,
+   *   "description": "Exact set of multipart file parts expected in this request."
+   * }
+   */
+  artifacts: ArtifactUploadSpec[]
 }
 
 export interface CreateCustomModel {
@@ -2330,6 +2618,20 @@ export interface CurveGetType {
   /** Curve type */
   curve_type: CurveType
 }
+
+export type CurveLocation =
+  | {
+      param: {
+        /**
+         * {
+         *   "format": "double",
+         *   "description": "The parametric value. 0 is the start, 1 is the end, 0.5 is the midpoint."
+         * }
+         */
+        t: number
+      }
+    }
+  | { circular_center: Record<string, unknown> }
 
 export interface CurveSetConstraint {} /* Empty object */
 
@@ -3805,7 +4107,7 @@ export interface FactoryQuoteDetail {
   /**
    * {
    *   "nullable": true,
-   *   "description": "Existing unpaid Stripe invoice for a purchase that predates Zoo Factory invoices."
+   *   "description": "Existing Stripe invoice for a purchase that predates native Factory checkout."
    * }
    */
   legacy_invoice?: Invoice
@@ -3816,6 +4118,13 @@ export interface FactoryQuoteDetail {
    * }
    */
   payment_attempt?: FactoryPaymentAuthorization
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Last recorded state of the native purchase, independent of fulfillment."
+   * }
+   */
+  payment_status?: PurchaseStatus
   /** Shipping, tax, credits, and cash due for the selected payment attempt. */
   pricing: FactoryQuotePreview
   /** The customer-visible offer, excluding internal costs and worksheet notes. */
@@ -3887,7 +4196,6 @@ export type Feature =
   | 'email_with_s_e_s'
   | 'execution_jobs'
   | 'hosted_mcp'
-  | 'org_dataset_cloud_projects'
   | 'org_dataset_reference_files'
   | 'redirect_to_govcloud'
   | 'require_saml_auth'
@@ -3899,6 +4207,7 @@ export type Feature =
   | 'validate_tax_info'
   | 'dfm_review'
   | 'drawings'
+  | 'ifc_model_tree'
   | 'scene_browser'
   | 'zds_project_shell_refactor'
   | 'plugins'
@@ -4107,6 +4416,7 @@ export type FileExportFormat =
   | 'fbx'
   | 'glb'
   | 'gltf'
+  | 'iges'
   | 'obj'
   | 'ply'
   | 'step'
@@ -4119,6 +4429,7 @@ export type FileImportFormat =
   | 'creo'
   | 'fbx'
   | 'gltf'
+  | 'iges'
   | 'inventor'
   | 'nx'
   | 'obj'
@@ -4386,6 +4697,8 @@ export type IdpMetadataSource =
       type: 'base64_encoded_xml'
     }
 
+export type IgesImportTargetRepresentation = 'mesh' | 'brep'
+
 export type ImageFormat = 'png' | 'jpeg'
 
 export interface ImportFile {
@@ -4450,6 +4763,39 @@ export type InputFormat3d =
     }
   | { type: 'fbx' }
   | { type: 'gltf' }
+  | {
+      /**
+       * {
+       *   "default": {
+       *     "forward": {
+       *       "axis": "y",
+       *       "direction": "negative"
+       *     },
+       *     "up": {
+       *       "axis": "z",
+       *       "direction": "positive"
+       *     }
+       *   },
+       *   "description": "Coordinate system of input data.\n\nDefaults to the [KittyCAD coordinate system].\n\n[KittyCAD coordinate system]: ../coord/constant.KITTYCAD.html"
+       * }
+       */
+      coords?: System
+      /**
+       * {
+       *   "default": false,
+       *   "description": "Splits all closed faces into two open faces.\n\nDefaults to `false` but is implicitly `true` when importing into the engine."
+       * }
+       */
+      split_closed_faces?: boolean
+      /**
+       * {
+       *   "default": "brep",
+       *   "description": "What representation should be used for this file after it's imported?"
+       * }
+       */
+      target_representation?: IgesImportTargetRepresentation
+      type: 'iges'
+    }
   | {
       /** default:{forward:{axis:y, direction:negative}, up:{axis:z, direction:positive}}, description:Co-ordinate system of input data. */
       coords?: System
@@ -5170,6 +5516,36 @@ export interface Mass {
   output_unit: UnitMass
 }
 
+export interface Mate {
+  /** How to constrain the two anchors. */
+  mate_type: MateType
+  /** minItems:2, maxItems:2, description:Which two anchors are being constrained. */
+  targets: MateTarget[]
+}
+
+export interface MateTarget {
+  /** format:uuid, description:The anchor frame ID. */
+  anchor_id: string
+  /** format:uuid, description:The associated part instance ID. */
+  part_instance_id: string
+}
+
+export type MateType =
+  | { spherical: Record<string, unknown> }
+  | {
+      distance: {
+        /** The desired distance. */
+        distance: LengthUnit
+      }
+    }
+  | { revolute: Record<string, unknown> }
+  | { cylindrical: Record<string, unknown> }
+  | { weld: Record<string, unknown> }
+  | { prismatic: Record<string, unknown> }
+  | { universal: Record<string, unknown> }
+  | { planar: Record<string, unknown> }
+  | { point_on_plane: Record<string, unknown> }
+
 export type MbdSymbol =
   /** MBD symbol type */
   | 'none'
@@ -5357,6 +5733,13 @@ export type MlCopilotClientMessage =
       active_file?: string
       /** The user can send additional files like images or PDFs to provide more context. */
       additional_files?: MlCopilotFile[]
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Opt in to a worker save against this cloud revision. Requires empty current_files."
+       * }
+       */
+      cloud_project?: MlCopilotCloudProject
       /** The content of the user's message. */
       content: string
       /**
@@ -5519,6 +5902,20 @@ export type MlCopilotClientMessage =
       type: 'fetch_replay_page'
     }
 
+export interface MlCopilotCloudProject {
+  /** Projects API content revision acknowledged by the editor. */
+  expected_revision: string
+  /** Namespaced cloud project identifier (`cloud:<UUID>`). */
+  project_id: string
+}
+
+export interface MlCopilotCloudSaveReceipt {
+  /** Cloud project UUID. */
+  id: string
+  /** Newly saved Projects API content revision. */
+  revision: string
+}
+
 export interface MlCopilotFile {
   /** nullable:true, description:Reference for fetching this attachment on demand. */
   attachment_ref?: AttachmentRef
@@ -5603,6 +6000,13 @@ export type MlCopilotServerMessage =
     }
   | {
       conversation_id: {
+        /**
+         * {
+         *   "nullable": true,
+         *   "description": "Present when this worker supports saving an explicitly selected cloud revision."
+         * }
+         */
+        cloud_project_save?: boolean
         /** The unique identifier for the conversation. */
         conversation_id: string
       }
@@ -6049,6 +6453,17 @@ export type MlToolResult =
        * }
        */
       zookeeper_edit_patch?: ZookeeperEditPatch
+    }
+  | {
+      /** Stable identity for deduplicating this save notification. */
+      call_id: string
+      /** Whether the save succeeded. */
+      ok: boolean
+      /** Project and revision acknowledged by the storage service. */
+      output: MlCopilotCloudSaveReceipt
+      /** Namespaced identifier of the saved cloud project. */
+      project_id: string
+      type: 'cloud_project_saved'
     }
   | {
       /** The response from the mechanical knowledge base. */
@@ -8166,6 +8581,53 @@ export type ModelingCmd =
       kcl_version: KclVersion
       type: 'set_kcl_version'
     }
+  | {
+      /** How to create the anchor. */
+      params: AnchorCreateParams
+      type: 'anchor_create'
+    }
+  | {
+      /** format:uuid, description:The assembly definition to solve. */
+      assembly_definition_id: string
+      /** format:uuid, description:The starting pose in that definition. */
+      pose_id_initial: string
+      /**
+       * {
+       *   "format": "uuid",
+       *   "description": "The client-assigned ID for the resulting pose in that definition."
+       * }
+       */
+      pose_id_result: string
+      type: 'assembly_solve'
+    }
+  | {
+      /**
+       * {
+       *   "format": "uuid",
+       *   "description": "Geometric body that will be used for the part. Currently this removes the body from the 3D scene and moves it into the part definition."
+       * }
+       */
+      body_id: string
+      type: 'part_definition_create'
+    }
+  | {
+      /** Anchors associated with part instances in this definition. */
+      anchors: MateTarget[]
+      /**
+       * {
+       *   "format": "uuid",
+       *   "description": "ID of the part instance to hold fixed during solving."
+       * }
+       */
+      grounded_instance_id: string
+      /** Constraints between pairs of anchors in this definition. */
+      mates: Mate[]
+      /** Part instances to create as immediate children of the definition. */
+      part_instances: PartInstanceCreateParams[]
+      /** Starting poses for this definition. At least one pose is required. */
+      poses: AssemblyPose[]
+      type: 'assembly_definition_create'
+    }
 
 export type ModelingCmdId =
   /**
@@ -8332,7 +8794,9 @@ export type OAuth2RefreshTokenUuid =
   /** An auth token. A uuid with a prefix of zoo-rfr- */
   string
 
-export type OAuth2Scope = 'user:read' | 'modeling' | 'admin:write'
+export type OAuth2Scope =
+  /** An OAuth 2.0 scope name. Each resource declares which scopes it supports. */
+  string
 
 export type OAuth2Scopes =
   /** OAuth 2.0 scopes encoded as a space-delimited string. */
@@ -8341,7 +8805,7 @@ export type OAuth2Scopes =
 export type OAuth2TokenGrantType = 'authorization_code' | 'refresh_token'
 
 export interface OAuth2TokenRequestForm {
-  /** format:uuid, description:The OAuth app client ID. */
+  /** A registered client UUID or its approved HTTPS client metadata URL. */
   client_id: string
   /** nullable:true, description:The authorization code, for `authorization_code`. */
   code?: OAuth2AuthorizationCodeUuid
@@ -8353,6 +8817,13 @@ export interface OAuth2TokenRequestForm {
   redirect_uri?: string
   /** nullable:true, description:The refresh token, for `refresh_token`. */
   refresh_token?: OAuth2RefreshTokenUuid
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "The canonical URL of the target resource (RFC 8707)."
+   * }
+   */
+  resource?: string
 }
 
 export interface ObjectBringToFront {} /* Empty object */
@@ -9956,6 +10427,42 @@ export type OkModelingCmdResponse =
       data: SetKclVersion
       type: 'set_kcl_version'
     }
+  | {
+      /**
+       * {
+       *   "$ref": "#/components/schemas/AnchorCreate"
+       * }
+       */
+      data: AnchorCreate
+      type: 'anchor_create'
+    }
+  | {
+      /**
+       * {
+       *   "$ref": "#/components/schemas/AssemblySolve"
+       * }
+       */
+      data: AssemblySolve
+      type: 'assembly_solve'
+    }
+  | {
+      /**
+       * {
+       *   "$ref": "#/components/schemas/PartDefinitionCreate"
+       * }
+       */
+      data: PartDefinitionCreate
+      type: 'part_definition_create'
+    }
+  | {
+      /**
+       * {
+       *   "$ref": "#/components/schemas/AssemblyDefinitionCreate"
+       * }
+       */
+      data: AssemblyDefinitionCreate
+      type: 'assembly_definition_create'
+    }
 
 export type OkWebSocketResponseData =
   | {
@@ -10713,6 +11220,27 @@ export type OutputFormat3d =
       views?: { [key: string]: NamedView }
     }
   | {
+      /**
+       * {
+       *   "default": {
+       *     "forward": {
+       *       "axis": "y",
+       *       "direction": "negative"
+       *     },
+       *     "up": {
+       *       "axis": "z",
+       *       "direction": "positive"
+       *     }
+       *   },
+       *   "description": "Coordinate system of output data.\n\nDefaults to the [KittyCAD coordinate system].\n\n[KittyCAD coordinate system]: ../coord/constant.KITTYCAD.html"
+       * }
+       */
+      coords?: System
+      type: 'iges'
+      /** default:m, description:Export length unit.\n\nDefaults to meters. */
+      units?: UnitLength
+    }
+  | {
       /** Co-ordinate system of output data.
 
 Defaults to the [KittyCAD co-ordinate system].
@@ -10827,6 +11355,20 @@ Defaults to the [KittyCAD co-ordinate system].
 Defaults to millimeters. */
       units: UnitLength
     }
+
+export interface PartDefinitionCreate {} /* Empty object */
+
+export interface PartInstanceCreateParams {
+  /**
+   * {
+   *   "format": "uuid",
+   *   "description": "The part definition to use for the new part instance."
+   * }
+   */
+  part_definition_id: string
+  /** format:uuid, description:The client-assigned ID of the new part instance. */
+  part_instance_id: string
+}
 
 export type PathCommand =
   /** The path component command type (within a Path) */
@@ -11212,6 +11754,46 @@ export type ProjectAccessScope = 'personal' | 'organization'
 
 export type ProjectArchiveFormat = 'tar' | 'zip'
 
+export interface ProjectArtifact {
+  /** format:int64, description:Size of the stored contents in bytes. */
+  byte_size: number
+  /** MIME type of the stored bytes. */
+  content_type: string
+  /** title:DateTime, format:date-time, description:Time the artifact was published. */
+  created_at: string
+  /** nullable:true, description:Authenticated uploader, when known. */
+  created_by?: Uuid
+  /** Server-assigned immutable identifier. */
+  id: Uuid
+  /** Extensible output kind, such as snapshot, gltf, or test_report. */
+  kind: string
+  metadata: string
+  /** Logical output filename. */
+  name: string
+  /** Server-assigned provenance: user_upload, kcl_execution, or legacy_preview. */
+  producer: string
+  /** nullable:true, description:Generator implementation version, when known. */
+  producer_version?: string
+  /** Project that owns these outputs. */
+  project_id: Uuid
+  /** Lowercase hexadecimal SHA-256 checksum of the contents. */
+  sha256: string
+  /** Exact saved source version used for these outputs. */
+  version_id: Uuid
+}
+
+export interface ProjectArtifactResultsPage {
+  /** list of items on this page of results */
+  items: ProjectArtifact[]
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "token used to fetch the next page of results (if any)"
+   * }
+   */
+  next_page?: string
+}
+
 export interface ProjectCategoryResponse {
   /** Optional helper text shown to users choosing a category. */
   description: string
@@ -11253,6 +11835,26 @@ export interface ProjectDownloadErrorResponse {
 export interface ProjectEntityToPlane {
   /** Projected points. */
   projected_points: Point3d[]
+}
+
+export interface ProjectFileChange {
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "uuid",
+   *   "description": "File ID in the saved version. Null means the path was removed."
+   * }
+   */
+  file_id?: string
+  /** Relative file path in the project. */
+  relative_path: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Hex-encoded SHA-256 of the new contents, when known."
+   * }
+   */
+  sha256?: string
 }
 
 export interface ProjectFileResponse {
@@ -12611,6 +13213,15 @@ export interface SurfaceEdgeReference {
   object_id: string
 }
 
+export type SurfaceLocation = {
+  param: {
+    /** format:double, description:First parametric value */
+    u: number
+    /** format:double, description:Second parametric value */
+    v: number
+  }
+}
+
 export interface Sweep {
   /** Any new bodies created by the request. */
   bodies_created?: BodiesCreated
@@ -12877,7 +13488,7 @@ export interface TextToCadResponseResultsPage {
 export interface ToggleGraphics {} /* Empty object */
 
 export interface TokenRevokeRequestForm {
-  /** format:uuid, description:The client ID. */
+  /** A registered client UUID or its approved HTTPS client metadata URL. */
   client_id: string
   /** nullable:true, description:The client secret. */
   client_secret?: string
@@ -14182,6 +14793,20 @@ export interface WebsiteSupportForm {
   phone?: string
 }
 
+export type WhichEdge =
+  | {
+      specifier: {
+        /** The edge specifier that uniquely identifies this edge. */
+        specifier: EdgeSpecifier
+      }
+    }
+  | {
+      id: {
+        /** format:uuid, description:The unique ID of this edge. */
+        edge_id: string
+      }
+    }
+
 export type Winding = 'counterclockwise' | 'clockwise'
 
 export type WorldCoordinateSystem = 'right_handed_up_z' | 'right_handed_up_y'
@@ -14637,6 +15262,11 @@ export interface Models {
   AggregateUsageCollectionThresholdSet: AggregateUsageCollectionThresholdSet
   AggregateUsageCollectionThresholdSource: AggregateUsageCollectionThresholdSource
   AggregateUsageCollectionThresholdView: AggregateUsageCollectionThresholdView
+  AnchorCreate: AnchorCreate
+  AnchorCreateParams: AnchorCreateParams
+  AnchorLocation: AnchorLocation
+  AnchorOrientation: AnchorOrientation
+  AnchorTransform: AnchorTransform
   Angle: Angle
   AnnotationBasicDimension: AnnotationBasicDimension
   AnnotationFeatureControl: AnnotationFeatureControl
@@ -14645,7 +15275,9 @@ export interface Models {
   AnnotationLineEndOptions: AnnotationLineEndOptions
   AnnotationMbdBasicDimension: AnnotationMbdBasicDimension
   AnnotationMbdControlFrame: AnnotationMbdControlFrame
+  AnnotationMbdDimensionCutType: AnnotationMbdDimensionCutType
   AnnotationMbdLeaderPosition: AnnotationMbdLeaderPosition
+  AnnotationMbdToleranceDisplay: AnnotationMbdToleranceDisplay
   AnnotationOptions: AnnotationOptions
   AnnotationTextAlignmentX: AnnotationTextAlignmentX
   AnnotationTextAlignmentY: AnnotationTextAlignmentY
@@ -14658,10 +15290,17 @@ export interface Models {
   ApiCallWithPriceResultsPage: ApiCallWithPriceResultsPage
   ApiEndpoint: ApiEndpoint
   ApiError: ApiError
+  ApiEvent: ApiEvent
   ApiToken: ApiToken
   ApiTokenResultsPage: ApiTokenResultsPage
   ApiTokenUuid: ApiTokenUuid
   ApiTokenWithFullToken: ApiTokenWithFullToken
+  ArtifactUploadSpec: ArtifactUploadSpec
+  AssemblyComponentPlacement: AssemblyComponentPlacement
+  AssemblyDefinitionCreate: AssemblyDefinitionCreate
+  AssemblyPose: AssemblyPose
+  AssemblySolve: AssemblySolve
+  AssemblySolveStatus: AssemblySolveStatus
   AsyncApiCallOutput: AsyncApiCallOutput
   AttachmentRef: AttachmentRef
   AuthApiKeyResponse: AuthApiKeyResponse
@@ -14718,6 +15357,7 @@ export interface Models {
   CountryCode: CountryCode
   Coupon: Coupon
   CreateAddressRequest: CreateAddressRequest
+  CreateArtifactsRequest: CreateArtifactsRequest
   CreateCustomModel: CreateCustomModel
   CreateOAuth2AppRequest: CreateOAuth2AppRequest
   CreateOrgDataset: CreateOrgDataset
@@ -14737,6 +15377,7 @@ export interface Models {
   CurveGetControlPoints: CurveGetControlPoints
   CurveGetEndPoints: CurveGetEndPoints
   CurveGetType: CurveGetType
+  CurveLocation: CurveLocation
   CurveSetConstraint: CurveSetConstraint
   CurveType: CurveType
   CurveTypeDebug: CurveTypeDebug
@@ -14886,6 +15527,7 @@ export interface Models {
   IceServer: IceServer
   IdSortMode: IdSortMode
   IdpMetadataSource: IdpMetadataSource
+  IgesImportTargetRepresentation: IgesImportTargetRepresentation
   ImageFormat: ImageFormat
   ImportFile: ImportFile
   ImportFiles: ImportFiles
@@ -14924,6 +15566,9 @@ export interface Models {
   MakeOffsetPath: MakeOffsetPath
   MakePlane: MakePlane
   Mass: Mass
+  Mate: Mate
+  MateTarget: MateTarget
+  MateType: MateType
   MbdSymbol: MbdSymbol
   Method: Method
   MirrorAcross: MirrorAcross
@@ -14931,6 +15576,8 @@ export interface Models {
   MlCopilotClientCommand: MlCopilotClientCommand
   MlCopilotClientCommandStatus: MlCopilotClientCommandStatus
   MlCopilotClientMessage: MlCopilotClientMessage
+  MlCopilotCloudProject: MlCopilotCloudProject
+  MlCopilotCloudSaveReceipt: MlCopilotCloudSaveReceipt
   MlCopilotFile: MlCopilotFile
   MlCopilotModeOption: MlCopilotModeOption
   MlCopilotProjectRevision: MlCopilotProjectRevision
@@ -15008,6 +15655,8 @@ export interface Models {
   OutputFile: OutputFile
   OutputFormat2d: OutputFormat2d
   OutputFormat3d: OutputFormat3d
+  PartDefinitionCreate: PartDefinitionCreate
+  PartInstanceCreateParams: PartInstanceCreateParams
   PathCommand: PathCommand
   PathComponentConstraintBound: PathComponentConstraintBound
   PathComponentConstraintType: PathComponentConstraintType
@@ -15041,10 +15690,13 @@ export interface Models {
   ProjectAccessResponse: ProjectAccessResponse
   ProjectAccessScope: ProjectAccessScope
   ProjectArchiveFormat: ProjectArchiveFormat
+  ProjectArtifact: ProjectArtifact
+  ProjectArtifactResultsPage: ProjectArtifactResultsPage
   ProjectCategoryResponse: ProjectCategoryResponse
   ProjectCategoryResponseResultsPage: ProjectCategoryResponseResultsPage
   ProjectDownloadErrorResponse: ProjectDownloadErrorResponse
   ProjectEntityToPlane: ProjectEntityToPlane
+  ProjectFileChange: ProjectFileChange
   ProjectFileResponse: ProjectFileResponse
   ProjectLibraryResponse: ProjectLibraryResponse
   ProjectLibraryResponseResultsPage: ProjectLibraryResponseResultsPage
@@ -15176,6 +15828,7 @@ export interface Models {
   SurfaceBlend: SurfaceBlend
   SurfaceCreated: SurfaceCreated
   SurfaceEdgeReference: SurfaceEdgeReference
+  SurfaceLocation: SurfaceLocation
   Sweep: Sweep
   System: System
   TakeSnapshot: TakeSnapshot
@@ -15247,6 +15900,7 @@ export interface Models {
   WebsiteCadUserInfoForm: WebsiteCadUserInfoForm
   WebsiteSalesForm: WebsiteSalesForm
   WebsiteSupportForm: WebsiteSupportForm
+  WhichEdge: WhichEdge
   Winding: Winding
   WorldCoordinateSystem: WorldCoordinateSystem
   ZooProductSubscription: ZooProductSubscription
