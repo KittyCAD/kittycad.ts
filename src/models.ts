@@ -3316,6 +3316,7 @@ export type ErrorCode =
   | 'feature_disabled'
   | 'invalid_json'
   | 'invalid_bson'
+  | 'preview_too_large'
   | 'wrong_protocol'
   | 'connection_problem'
   | 'message_type_not_accepted'
@@ -7081,7 +7082,7 @@ export type ModelingCmd =
       /**
        * {
        *   "nullable": true,
-       *   "description": "Optional compression for the binary response. Defaults to uncompressed."
+       *   "description": "Optional compression of the complete binary MessagePack response. Defaults to uncompressed."
        * }
        */
       compression?: CompressionType
@@ -14658,6 +14659,33 @@ export type WebSocketRequest =
        */
       responses?: boolean
       type: 'modeling_cmd_batch_req'
+    }
+  | {
+      /**
+       * {
+       *   "nullable": true,
+       *   "description": "Optional compression of the 3DM file bytes. Compressed files use the `.3dm.zst` extension. The response envelope stays MessagePack."
+       * }
+       */
+      compression?: CompressionType
+      /**
+       * {
+       *   "format": "uuid"
+       * }
+       */
+      entity_ids?: string[]
+      /**
+       * {
+       *   "nullable": true,
+       *   "format": "uint64",
+       *   "minimum": 0,
+       *   "description": "Maximum 3DM size in bytes before optional compression, if specified."
+       * }
+       */
+      max_bytes?: number
+      /** format:uuid, description:ID to correlate with the export response. */
+      request_id: string
+      type: 'preview_export'
     }
   | { type: 'ping' }
   | {
