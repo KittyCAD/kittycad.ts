@@ -9,7 +9,7 @@ interface DownloadOrgDatasetConversionOriginalInput {
   conversion_id: Uuid
 }
 
-type DownloadOrgDatasetConversionOriginalReturn = unknown
+type DownloadOrgDatasetConversionOriginalReturn = Response
 
 /**
  * Download the original source file for a specific dataset conversion.
@@ -21,6 +21,7 @@ type DownloadOrgDatasetConversionOriginalReturn = unknown
  * @property {Uuid} id Dataset identifier. (path)
  * @property {Uuid} conversion_id Conversion identifier. (path)
  * @returns {Promise<DownloadOrgDatasetConversionOriginalReturn>} The original source file. Its media type is inferred from its filename.
+ * The response exposes `Content-Disposition`, `X-Api-Call-Id` through `response.headers`.
  */
 export default async function download_org_dataset_conversion_original({
   client,
@@ -45,7 +46,5 @@ export default async function download_org_dataset_conversion_original({
   const _fetch = client?.fetch || fetch
   const response = await _fetch(fullUrl, fetchOptions)
   await throwIfNotOk(response)
-  const result =
-    (await response.json()) as DownloadOrgDatasetConversionOriginalReturn
-  return result
+  return response
 }

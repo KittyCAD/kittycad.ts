@@ -784,6 +784,7 @@ export interface Announcement {
    * }
    */
   id: Uuid
+  /** In ZDS, `zds_popup` identifies a dialog and `zds_hotspot` a tip next to a control. Other tags and untagged announcements are for banners. */
   tag?: string
   title: string
   /**
@@ -793,6 +794,12 @@ export interface Announcement {
    * }
    */
   updated_at: string
+  /**
+   * {
+   *   "nullable": true
+   * }
+   */
+  video?: AnnouncementVideo
 }
 
 export interface AnnouncementResultsPage {
@@ -805,6 +812,19 @@ export interface AnnouncementResultsPage {
    * }
    */
   next_page?: string
+}
+
+export interface AnnouncementVideo {
+  /**
+   * {
+   *   "nullable": true,
+   *   "format": "uri",
+   *   "description": "HTTPS image URL. Shown on its own without a video, or as the cover before playback."
+   * }
+   */
+  cover_url?: string
+  /** nullable:true, format:uri, description:Direct HTTPS URL of the video. */
+  url?: string
 }
 
 export type ApiCallStatus =
@@ -940,7 +960,7 @@ export type ApiEvent =
        *   "description": "Changed and removed files, or null when a full manifest refresh is needed."
        * }
        */
-      changes?: ProjectFileChange[]
+      changes?: ProjectFileChange[] | null
       /**
        * {
        *   "format": "date-time"
@@ -960,7 +980,7 @@ export type ApiEvent =
        *   "description": "Version used as the base for the changes, absent on creation."
        * }
        */
-      parent_revision?: string
+      parent_revision?: string | null
       /**
        * {
        *   "$ref": "#/components/schemas/Uuid"
@@ -1723,6 +1743,55 @@ export interface AuthCallback {
   user?: string
 }
 
+export interface AutoRepurchase {
+  /** Original paid quote establishing the authorized terms. */
+  approved_quote_id: Uuid
+  /** ID used when disabling this authorization. */
+  authorization_id: Uuid
+  /** The exact offer authorized. */
+  bundle_id: Uuid
+  /** format:int64, description:General credits in each purchase, in USD cents. */
+  credit_cents: number
+  /** format:int64, description:Maximum charge including tax, in USD cents. */
+  maximum_total_cents: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "A paused authorization will never retry. Revoke it and opt in again to resume."
+   * }
+   */
+  pause_reason?: string
+  /** The only card that can be charged automatically. */
+  payment_method_id: string
+  /** title:DateTime, format:date-time, description:When the current billing period ends. */
+  period_ends_at: string
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Limit across all automatic authorizations for this period, in USD cents."
+   * }
+   */
+  period_limit_cents: number
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Confirmed and pending automatic payments for this period, in USD cents."
+   * }
+   */
+  period_spent_cents: number
+  /**
+   * {
+   *   "nullable": true,
+   *   "title": "DateTime",
+   *   "format": "date-time",
+   *   "description": "A pending depletion check, if any."
+   * }
+   */
+  requested_at?: string
+  /** format:int32, description:Version of the terms the customer accepted. */
+  terms_version: number
+}
+
 export type Axis = 'y' | 'z'
 
 export interface AxisDirectionPair {
@@ -1845,6 +1914,145 @@ export interface BoundingBox {
   center: Point3d
   /** Dimensions of the box along each axis. */
   dimensions: Point3d
+}
+
+export interface BundleApproval {
+  /** Accept switching off personal pay-as-you-go after payment. This never enables automatic charges. */
+  accept_prepaid_billing: boolean
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Exact tax-inclusive amount displayed at checkout, in USD cents."
+   * }
+   */
+  authorized_amount_cents: number
+  /** Exact saved card displayed at checkout. */
+  expected_payment_method_id: string
+  /** Original quote ID. Repeating a request for this ID cannot buy twice. */
+  quote_id: Uuid
+}
+
+export interface BundleCheckout {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Only present for the account owner's active bank challenge."
+   * }
+   */
+  client_secret?: string
+  /** Current attempt or existing paid receipt. */
+  purchase: BundlePurchase
+}
+
+export interface BundleOffer {
+  /** Whether the customer may separately authorize repurchase. */
+  allow_repurchase: boolean
+  /** Select this offer to calculate tax and get a quote. */
+  bundle_id: Uuid
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "General Zoo credits added on successful collection."
+   * }
+   */
+  credit_cents: number
+  /** format:int64, description:Price before tax. */
+  price_cents: number
+}
+
+export interface BundleOverview {
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "The customer's active or paused consent. Absent by default."
+   * }
+   */
+  auto_repurchase?: AutoRepurchase
+  /** Offers currently available to this customer. */
+  offers: BundleOffer[]
+  /** A successful bundle purchase disables pay-as-you-go usage for this account. */
+  prepaid: boolean
+  /** The most recent 20 purchases, including attempts needing customer action. */
+  purchases: BundlePurchase[]
+  /**
+   * {
+   *   "format": "int32",
+   *   "description": "Version of the repurchase terms to display and explicitly accept."
+   * }
+   */
+  repurchase_terms_version: number
+}
+
+export interface BundlePurchase {
+  /** Whether this attempt was initiated by a repurchase authorization. */
+  automatic: boolean
+  /** Catalog offer purchased. */
+  bundle_id: Uuid
+  /** title:DateTime, format:date-time, description:When the payment was requested. */
+  created_at: string
+  /** format:int64, description:Credit value in USD cents. */
+  credit_cents: number
+  /** title:DateTime, format:date-time, description:Deadline to resolve any required customer action. */
+  expires_at: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Reason for a cancellation or payment review. A reversal_needs_review result requires support."
+   * }
+   */
+  failure?: string
+  /** The card selected for this attempt. */
+  payment_method_id: string
+  /** Stable ID of the quote, payment and Zoo invoice. */
+  quote_id: Uuid
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Stripe receipt for a confirmed payment, if available."
+   * }
+   */
+  receipt_url?: string
+  /** Current payment and fulfillment state. */
+  status: BundlePurchaseStatus
+  /** format:int64, description:Tax in USD cents. */
+  tax_cents: number
+  /** format:int64, description:Card amount, including tax, in USD cents. */
+  total_cents: number
+}
+
+export type BundlePurchaseStatus =
+  | 'processing'
+  | 'requires_action'
+  | 'paid'
+  | 'canceled'
+
+export interface BundleQuote {
+  /** Brand shown for the selected card. */
+  card_brand: string
+  /** Last four digits shown for the selected card. */
+  card_last4: string
+  /** title:DateTime, format:date-time, description:Deadline to approve the quoted price. */
+  expires_at: string
+  /** The selected offer. */
+  offer: BundleOffer
+  /** Default payment method that will be charged. */
+  payment_method_id: string
+  /** One immutable purchase identity. Reuse this ID on retries. */
+  quote_id: Uuid
+  /** format:int64, description:Tax in USD cents. */
+  tax_cents: number
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Exact amount to collect from the card in USD cents."
+   * }
+   */
+  total_cents: number
+}
+
+export interface BundleQuoteRequest {
+  /** The catalog offer selected by the customer. */
+  bundle_id: Uuid
 }
 
 export type CadDesignWorkflow =
@@ -4195,8 +4403,6 @@ export type Feature =
   | 'billing'
   | 'disallow_self_signup'
   | 'email_with_s_e_s'
-  | 'execution_jobs'
-  | 'hosted_mcp'
   | 'org_dataset_reference_files'
   | 'redirect_to_govcloud'
   | 'require_saml_auth'
@@ -4219,7 +4425,6 @@ export type Feature =
   | 'zookeeper_ultra_mode'
   | 'zookeeper_client_commands'
   | 'zookeeper_pydantic_ai'
-  | 'zookeeper_kcl_migration'
   | 'unsafe_allow_api_key_auth'
   | 'unsafe_allow_localhost_shortlinks'
   | 'zoo_corp_auth'
@@ -11846,7 +12051,7 @@ export interface ProjectFileChange {
    *   "description": "File ID in the saved version. Null means the path was removed."
    * }
    */
-  file_id?: string
+  file_id?: string | null
   /** Relative file path in the project. */
   relative_path: string
   /**
@@ -11855,7 +12060,7 @@ export interface ProjectFileChange {
    *   "description": "Hex-encoded SHA-256 of the new contents, when known."
    * }
    */
-  sha256?: string
+  sha256?: string | null
 }
 
 export interface ProjectFileResponse {
@@ -12004,6 +12209,13 @@ export interface ProjectResponse {
   publication_status: KclProjectPublicationStatus
   /** Current content version's revision. Use as expected_revision for content saves. Library moves do not change this value. */
   revision: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Saved scene, present only when requested and a compatible pair is available."
+   * }
+   */
+  scene?: ProjectScene
   /** User-facing project title. */
   title: string
   /**
@@ -12014,6 +12226,26 @@ export interface ProjectResponse {
    * }
    */
   updated_at: string
+}
+
+export interface ProjectScene {
+  /** KCL artifact graph for the geometry in this model. */
+  artifact_graph_id: Uuid
+  /** Project-relative module paths keyed by the graph's module IDs. */
+  filenames: Record<string, unknown>
+  /** Binary glTF model with geometry UUIDs. */
+  glb_artifact_id: Uuid
+  /**
+   * {
+   *   "format": "int32",
+   *   "description": "Format version of the serialized KCL artifact graph."
+   * }
+   */
+  graph_schema_version: number
+  /** KCL library version that generated both artifacts. */
+  kcl_lib_version: string
+  /** Source version to use when downloading both artifacts. */
+  version_id: Uuid
 }
 
 export interface ProjectSemanticSearchMatch {
@@ -12166,6 +12398,13 @@ export interface ProjectVersionDetailResponse {
   preview_url?: string
   /** Relative path to this version's project manifest. */
   project_toml_path: string
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "Saved scene, present only when requested and a compatible pair is available."
+   * }
+   */
+  scene?: ProjectScene
   /** Title saved with this version. */
   title: string
 }
@@ -12595,6 +12834,33 @@ export interface RenameProjectLibraryRequest {
   expected_revision: string
   /** nullable:true, description:New display name. Omit to keep the current name. */
   name?: string
+}
+
+export interface RepurchaseApproval {
+  /** Explicitly allow future automatic charges when usage consumes the last credit. */
+  accept_automatic_charges: boolean
+  /** A successful manual purchase on this personal account. */
+  approved_quote_id: Uuid
+  /** A new random UUID per consent, reused on retries. */
+  authorization_id: Uuid
+  /** The default card approved for future charges. */
+  expected_payment_method_id: string
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Tax-inclusive maximum charge, equal to the approved manual payment, in USD cents."
+   * }
+   */
+  maximum_total_cents: number
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Maximum total automatic spending per billing period including tax, in USD cents."
+   * }
+   */
+  period_limit_cents: number
+  /** format:int32, description:Version shown at the time of consent. */
+  terms_version: number
 }
 
 export interface Revolve {
@@ -15313,6 +15579,7 @@ export interface Models {
   AnnotationType: AnnotationType
   Announcement: Announcement
   AnnouncementResultsPage: AnnouncementResultsPage
+  AnnouncementVideo: AnnouncementVideo
   ApiCallStatus: ApiCallStatus
   ApiCallWithPrice: ApiCallWithPrice
   ApiCallWithPriceResultsPage: ApiCallWithPriceResultsPage
@@ -15333,6 +15600,7 @@ export interface Models {
   AttachmentRef: AttachmentRef
   AuthApiKeyResponse: AuthApiKeyResponse
   AuthCallback: AuthCallback
+  AutoRepurchase: AutoRepurchase
   Axis: Axis
   AxisDirectionPair: AxisDirectionPair
   BatchResponse: BatchResponse
@@ -15350,6 +15618,14 @@ export interface Models {
   BooleanSubtract: BooleanSubtract
   BooleanUnion: BooleanUnion
   BoundingBox: BoundingBox
+  BundleApproval: BundleApproval
+  BundleCheckout: BundleCheckout
+  BundleOffer: BundleOffer
+  BundleOverview: BundleOverview
+  BundlePurchase: BundlePurchase
+  BundlePurchaseStatus: BundlePurchaseStatus
+  BundleQuote: BundleQuote
+  BundleQuoteRequest: BundleQuoteRequest
   CadDesignWorkflow: CadDesignWorkflow
   CadDiscoverySource: CadDiscoverySource
   CadExperienceLevel: CadExperienceLevel
@@ -15732,6 +16008,7 @@ export interface Models {
   ProjectPointsToPlane: ProjectPointsToPlane
   ProjectPublicationInfoResponse: ProjectPublicationInfoResponse
   ProjectResponse: ProjectResponse
+  ProjectScene: ProjectScene
   ProjectSemanticSearchMatch: ProjectSemanticSearchMatch
   ProjectSemanticSearchRequest: ProjectSemanticSearchRequest
   ProjectShareLinkResponse: ProjectShareLinkResponse
@@ -15766,6 +16043,7 @@ export interface Models {
   RelativeTo: RelativeTo
   RemoveSceneObjects: RemoveSceneObjects
   RenameProjectLibraryRequest: RenameProjectLibraryRequest
+  RepurchaseApproval: RepurchaseApproval
   Revolve: Revolve
   RevolveAboutEdge: RevolveAboutEdge
   Rotation: Rotation

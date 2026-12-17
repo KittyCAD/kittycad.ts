@@ -23,6 +23,7 @@ type DownloadProjectArtifactReturn = Response
  * @property {Uuid} version_id Source version identifier. (path)
  * @property {Uuid} artifact_id Immutable artifact identifier. (path)
  * @returns {Promise<DownloadProjectArtifactReturn>} The immutable artifact contents.
+ * The response exposes `Content-Disposition`, `ETag`, `X-Content-SHA256`, `X-Content-Type-Options` through `response.headers`.
  */
 export default async function download_project_artifact({
   client,

@@ -1,13 +1,22 @@
-import { Client, buildQuery } from '../../client.js'
-import { throwIfNotOk } from '../../errors.js'
+import { buildQuery, type Client } from '../../client.js'
+import type { ApiEvent } from '../../models.js'
+import { openSse, subscribeToSse, type SseOptions } from '../../sse.js'
 
-import {} from '../../models.js'
-
-interface UserEventsInput {
+interface UserEventsRequest {
   client?: Client
+  signal?: AbortSignal
 }
 
-type UserEventsReturn = Response
+/** Opens the authenticated stream and returns its response for manual consumption. */
+export function user_events_raw({
+  client,
+  signal,
+}: UserEventsRequest = {}): Promise<Response> {
+  const path = `/user/events`
+  const query = buildQuery({})
+  const headers: Record<string, string> = {}
+  return openSse(path + query, 'GET', headers, client, signal)
+}
 
 /**
  * Listen for project changes.
@@ -24,28 +33,47 @@ type UserEventsReturn = Response
  *
  * @param params Function parameters.
  * @property {Client} [client] Optional client with auth token.
- * @returns {Promise<UserEventsReturn>} Live project notifications over SSE.
+ * @returns {Promise<void>} Resolves on cancellation or HTTP 204. Rejects on a terminal failure.
  */
-export default async function user_events(
-  { client }: UserEventsInput = {} as UserEventsInput
-): Promise<UserEventsReturn> {
-  const path = `/user/events`
-  const qs = buildQuery({})
-  const url = path + qs
-  // Backwards compatible for the BASE_URL env variable
-  // That used to exist in only this lib, ZOO_HOST exists in the all the other
-  // sdks and the CLI.
-  const urlBase = client?.baseUrl || 'https://api.zoo.dev'
-  const fullUrl = urlBase + url
-  const kittycadToken = client ? client.token || '' : ''
-  const headers: Record<string, string> = {}
-  if (kittycadToken) headers.Authorization = `Bearer ${kittycadToken}`
-  const fetchOptions: RequestInit = {
-    method: 'GET',
-    headers,
-  }
-  const _fetch = client?.fetch || fetch
-  const response = await _fetch(fullUrl, fetchOptions)
-  await throwIfNotOk(response)
-  return response
+export default function user_events(
+  params: UserEventsRequest & SseOptions<ApiEvent>
+): Promise<void> {
+  return subscribeToSse<ApiEvent>(
+    (signal) => user_events_raw({ ...params, signal }),
+    {
+      project_changed: [
+        { name: 'changes', type: 'array', optional: true, nullable: true },
+        { name: 'created_at', type: 'string' },
+        { name: 'id', type: 'string' },
+        {
+          name: 'parent_revision',
+          type: 'string',
+          optional: true,
+          nullable: true,
+        },
+        { name: 'project_id', type: 'string' },
+        { name: 'revision', type: 'string' },
+        { name: 'type', type: 'string' },
+      ],
+      project_metadata_changed: [
+        { name: 'created_at', type: 'string' },
+        { name: 'id', type: 'string' },
+        { name: 'project_id', type: 'string' },
+        { name: 'type', type: 'string' },
+      ],
+      project_access_changed: [
+        { name: 'created_at', type: 'string' },
+        { name: 'id', type: 'string' },
+        { name: 'project_id', type: 'string' },
+        { name: 'type', type: 'string' },
+      ],
+      project_deleted: [
+        { name: 'created_at', type: 'string' },
+        { name: 'id', type: 'string' },
+        { name: 'project_id', type: 'string' },
+        { name: 'type', type: 'string' },
+      ],
+    },
+    params
+  )
 }

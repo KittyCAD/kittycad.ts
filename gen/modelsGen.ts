@@ -1,6 +1,6 @@
 import fsp from 'fs/promises'
 import type { OpenAPIV3 } from 'openapi-types'
-import apiGen from './apiGen.js'
+import apiGen, { getSseEventReference } from './apiGen.js'
 
 main().catch((e) => {
   // Provide a stack trace for easier debugging in CI and locally.
@@ -20,6 +20,32 @@ async function main() {
   console.log('[modelsGen] loaded spec, generating models')
   const schemas = spec.components.schemas as {
     [key: string]: OpenAPIV3.SchemaObject
+  }
+  // SSE models preserve explicit nulls without changing existing REST types.
+  const eventSchemas = new Set<object>()
+  const visitEventSchema = (node: unknown) => {
+    if (!node || typeof node !== 'object' || eventSchemas.has(node)) return
+    eventSchemas.add(node)
+    if (
+      '$ref' in node &&
+      typeof node.$ref === 'string' &&
+      node.$ref.startsWith('#/components/schemas/')
+    ) {
+      visitEventSchema(schemas[node.$ref.split('/').pop()])
+    }
+    Object.values(node).forEach(visitEventSchema)
+  }
+  for (const path of Object.values(spec.paths)) {
+    for (const operation of Object.values(path)) {
+      if (
+        operation &&
+        typeof operation === 'object' &&
+        'responses' in operation
+      ) {
+        const ref = getSseEventReference(operation, spec.components)
+        if (ref) visitEventSchema(schemas[ref.split('/').pop()])
+      }
+    }
   }
   // These fields must distinguish an omitted description from an explicit null.
   const libraryDescriptionSchemas = new Set([
@@ -41,7 +67,8 @@ async function main() {
     isRoot = false,
     forceOptional = false
   ): string => {
-    const optional = forceOptional || !!schema.nullable
+    const optional =
+      forceOptional || (!!schema.nullable && !eventSchemas.has(schema))
     const namePart = name ? `${name}${optional ? '?' : ''}:` : ''
     if (schema.type === 'number' && schema.format === 'double' && isRoot) {
       return `${namePart} number /* use-type */`
@@ -73,6 +100,8 @@ async function main() {
       const requiredSet = new Set((schema as any).required || [])
       const objectInner = Object.entries(schema.properties)
         .map(([key, subSchema]: [string, OpenAPIV3.SchemaObject]) => {
+          const nullType =
+            eventSchemas.has(subSchema) && subSchema.nullable ? ' | null' : ''
           if (
             libraryDescriptionSchemas.has(schema) &&
             key === 'description' &&
@@ -91,7 +120,7 @@ async function main() {
                 subSchema,
                 `${key}${requiredSet.has(key) ? '' : '?'}: ${
                   typeNameReference[ref]
-                }`
+                }${nullType}`
               )
             }
             if ((subSchema as any).$ref) {
@@ -100,14 +129,16 @@ async function main() {
                 subSchema,
                 `${key}${requiredSet.has(key) ? '' : '?'}: ${
                   typeNameReference[ref]
-                }`
+                }${nullType}`
               )
             }
-            return makeTypeStringForNode(
-              subSchema,
-              key,
-              false,
-              !requiredSet.has(key)
+            return (
+              makeTypeStringForNode(
+                subSchema,
+                key,
+                false,
+                !requiredSet.has(key)
+              ) + nullType
             )
           } else if (subSchema.type === 'array') {
             const items = subSchema.items
@@ -117,7 +148,7 @@ async function main() {
                 subSchema,
                 `${key}${requiredSet.has(key) ? '' : '?'}: ${
                   typeNameReference[ref]
-                }[]`
+                }[]${nullType}`
               )
             }
             return `${makeTypeStringForNode(
@@ -125,18 +156,24 @@ async function main() {
               key,
               false,
               !requiredSet.has(key)
-            )}[]`
+            )}[]${nullType}`
           } else if (
             subSchema.type === 'object' &&
             subSchema.additionalProperties
           ) {
+            if (subSchema.additionalProperties === true) {
+              return addCommentInfo(
+                subSchema,
+                `${key}${requiredSet.has(key) ? '' : '?'}: Record<string, unknown>${nullType}`
+              )
+            }
             if ((subSchema.additionalProperties as any).$ref) {
               const ref = (subSchema.additionalProperties as any).$ref
               return addCommentInfo(
                 subSchema,
                 `${key}${requiredSet.has(key) ? '' : '?'}: {[key: string] : ${
                   typeNameReference[ref]
-                }}`
+                }}${nullType}`
               )
             }
             // Handle array index signatures
@@ -145,25 +182,25 @@ async function main() {
                 requiredSet.has(key) ? '' : '?'
               }: {[key: string] : ${makeTypeStringForNode(
                 subSchema.additionalProperties as any
-              )}}`
+              )}}${nullType}`
             }
             return `${key}${
               requiredSet.has(key) ? '' : '?'
             }: {[key: string] : ${makeTypeStringForNode(
               subSchema.additionalProperties as any
-            )}}`
+            )}}${nullType}`
           }
           if (subSchema.type === 'object' && (subSchema as any).properties) {
             return `${key}${
               requiredSet.has(key) ? '' : '?'
-            }: ${makeTypeStringForNode(subSchema)}`
+            }: ${makeTypeStringForNode(subSchema)}${nullType}`
           } else if (subSchema.type === 'object') {
             return `${key}${
               requiredSet.has(key) ? '' : '?'
-            }: Record<string, unknown>`
+            }: Record<string, unknown>${nullType}`
           }
           // Fallback for uncommon shapes
-          return `${key}${requiredSet.has(key) ? '' : '?'}: unknown`
+          return `${key}${requiredSet.has(key) ? '' : '?'}: unknown${nullType}`
         })
         .join('; ')
       return `{${objectInner}}`

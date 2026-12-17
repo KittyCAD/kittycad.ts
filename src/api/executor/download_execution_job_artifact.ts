@@ -9,7 +9,7 @@ interface DownloadExecutionJobArtifactInput {
   artifact_id: Uuid
 }
 
-type DownloadExecutionJobArtifactReturn = unknown
+type DownloadExecutionJobArtifactReturn = Response
 
 /**
  * Download a verified private execution artifact with bounded streaming.
@@ -21,6 +21,7 @@ type DownloadExecutionJobArtifactReturn = unknown
  * @property {Uuid} id Owning job. (path)
  * @property {Uuid} artifact_id Archive-scoped artifact. (path)
  * @returns {Promise<DownloadExecutionJobArtifactReturn>} The retained artifact bytes.
+ * The response exposes `X-Content-SHA256` through `response.headers`.
  */
 export default async function download_execution_job_artifact({
   client,
@@ -45,6 +46,5 @@ export default async function download_execution_job_artifact({
   const _fetch = client?.fetch || fetch
   const response = await _fetch(fullUrl, fetchOptions)
   await throwIfNotOk(response)
-  const result = (await response.json()) as DownloadExecutionJobArtifactReturn
-  return result
+  return response
 }

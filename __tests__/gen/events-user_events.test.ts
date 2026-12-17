@@ -1,18 +1,26 @@
-import { events, Client, ApiError } from '@kittycad/lib'
+import { Client, events } from '@kittycad/lib'
 
-const client = new Client()
+const client = new Client({
+  fetch: async () => new Response(null, { status: 204 }),
+})
+const controller = new AbortController()
 
-async function example() {
-  const response = await events.user_events({ client })
-  return response
+function example() {
+  return events.user_events({
+    client,
+    signal: controller.signal,
+    onReady() {
+      // Read current state after the initial connection and every reconnect.
+    },
+    onEvent(event) {
+      console.log(event)
+    },
+    onDisconnect(error) {
+      console.error(error)
+    },
+  })
 }
 
-describe('Testing events.user_events', () => {
-  it('should be truthy or throw', async () => {
-    try {
-      await example()
-    } catch (err) {
-      expect(err).toBeInstanceOf(ApiError)
-    }
-  })
+it('finishes the SSE subscription on HTTP 204', async () => {
+  await expect(example()).resolves.toBeUndefined()
 })

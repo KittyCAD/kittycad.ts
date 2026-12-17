@@ -8,7 +8,7 @@ interface DownloadOrgDatasetSuccessfulKclBulkInput {
   id: Uuid
 }
 
-type DownloadOrgDatasetSuccessfulKclBulkReturn = unknown
+type DownloadOrgDatasetSuccessfulKclBulkReturn = Response
 
 /**
  * Bulk-download KCL outputs for successful dataset conversions.
@@ -19,6 +19,7 @@ type DownloadOrgDatasetSuccessfulKclBulkReturn = unknown
  * @property {Client} [client] Optional client with auth token.
  * @property {Uuid} id The identifier. (path)
  * @returns {Promise<DownloadOrgDatasetSuccessfulKclBulkReturn>} A TAR archive of the dataset's successful KCL conversions.
+ * The response exposes `Content-Disposition`, `X-Api-Call-Id` through `response.headers`.
  */
 export default async function download_org_dataset_successful_kcl_bulk({
   client,
@@ -42,7 +43,5 @@ export default async function download_org_dataset_successful_kcl_bulk({
   const _fetch = client?.fetch || fetch
   const response = await _fetch(fullUrl, fetchOptions)
   await throwIfNotOk(response)
-  const result =
-    (await response.json()) as DownloadOrgDatasetSuccessfulKclBulkReturn
-  return result
+  return response
 }
