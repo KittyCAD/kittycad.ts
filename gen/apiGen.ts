@@ -12,9 +12,11 @@ import {
 } from './expectedToFail.js'
 const { observe, generate } = pkg
 
-// These endpoints have untyped */* responses in the spec. Preserve the response
-// so callers can read binary bodies and download headers without JSON coercion.
+// Keep binary downloads and live event streams available to the caller.
+// Some project endpoints describe their response as */* in the spec.
 const rawResponseOperations = new Set([
+  'user_events',
+  'download_project_artifact',
   'download_project',
   'download_public_project',
   'download_project_version',
@@ -321,7 +323,12 @@ export default async function apiGen(lookup: Record<string, string>) {
             ?.required
           paramRequiredMap['body'] = bodyIsRequired
 
-          const mapOverProperties = (rawRef: string): string => {
+          const mapOverProperties = (
+            rawRef: string,
+            parents: string[] = []
+          ): string => {
+            if (parents.includes(rawRef)) return ''
+            const ancestors = [...parents, rawRef]
             const refSchema = spec.components.schemas[
               rawRef.split('/').pop()
             ] as OpenAPIV3.SchemaObject
@@ -357,8 +364,9 @@ export default async function apiGen(lookup: Record<string, string>) {
               return `{${requiredProperties
                 .map(([key, value]) => {
                   if ('$ref' in value) {
-                    // TODO
-                    return ''
+                    if (!refSchema.required?.includes(key)) return ''
+                    const example = mapOverProperties(value.$ref, ancestors)
+                    return example ? `${key}: ${example}` : ''
                   }
                   // Handle object properties, including index signatures
                   if (
@@ -392,7 +400,8 @@ export default async function apiGen(lookup: Record<string, string>) {
                     '$ref' in value.allOf[0]
                   ) {
                     const ref = value.allOf[0].$ref
-                    return `${key}: ${mapOverProperties(ref)}`
+                    const example = mapOverProperties(ref, ancestors)
+                    return example ? `${key}: ${example}` : ''
                   }
                   if (
                     value.type === 'array' &&

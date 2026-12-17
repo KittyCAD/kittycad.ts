@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Copilot clients can check `conversation_id.cloud_project_save`, send the
+  saved revision in `cloud_project`, and read `cloud_project_saved` receipts.
+- Read the live stream from `events.user_events()` and artifact bytes from
+  `projects.download_project_artifact()` using the returned `Response`.
+
 ### Fixed
 
 - Project archive downloads and thumbnail methods return the original `Response`
@@ -10,6 +17,10 @@
 - `ApiError.retryAfterMs` preserves `Retry-After` delays, including HTTP dates.
 
 ### Migration
+
+Remove checks for `org_dataset_cloud_projects` from code that uses the
+`Feature` union. The API no longer returns that flag. Treat `OAuth2Scope` as
+a string because supported scopes now depend on the resource.
 
 For `download_project`, `download_public_project`, `download_project_version`,
 `get_project_thumbnail`, `get_public_project_thumbnail`, and

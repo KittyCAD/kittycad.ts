@@ -10,6 +10,14 @@ async function example() {
         phone: 'Delivery contact phone, or an empty string when absent.',
         recipient: 'Individual or department receiving the delivery.',
       },
+      postal: {
+        city: 'The city component.',
+        country: 'An ISO-3166 alpha-2 country code. Always uppercase.',
+        state: 'The state component.',
+        street1: 'The first street component.',
+        street2: 'The second street component.',
+        zip: 'The zip component.',
+      },
     },
     client,
   })
