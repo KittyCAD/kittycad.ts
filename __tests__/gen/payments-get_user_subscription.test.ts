@@ -3,7 +3,10 @@ import { payments, Client, ApiError } from '@kittycad/lib'
 const client = new Client()
 
 async function example() {
-  const response = await payments.get_user_subscription({ client })
+  const response = await payments.get_user_subscription({
+    checkout: 'string',
+    client,
+  })
   return response
 }
 

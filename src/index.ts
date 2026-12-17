@@ -64,7 +64,8 @@ export const api_tokens = {
 }
 
 import user_events from './api/events/user_events.js'
-export const events = { user_events }
+import { user_events_raw } from './api/events/user_events.js'
+export const events = { user_events, user_events_raw }
 
 import ExecutorTerm from './api/executor/create_executor_term.js'
 import cancel_execution_job from './api/executor/cancel_execution_job.js'
@@ -378,6 +379,7 @@ export const orgs = {
   upload_org_dataset_files,
 }
 
+import authorize_user_bundle_repurchase from './api/payments/authorize_user_bundle_repurchase.js'
 import create_org_subscription from './api/payments/create_org_subscription.js'
 import create_payment_information_for_org from './api/payments/create_payment_information_for_org.js'
 import create_payment_information_for_user from './api/payments/create_payment_information_for_user.js'
@@ -394,16 +396,20 @@ import get_payment_balance_for_org from './api/payments/get_payment_balance_for_
 import get_payment_balance_for_user from './api/payments/get_payment_balance_for_user.js'
 import get_payment_information_for_org from './api/payments/get_payment_information_for_org.js'
 import get_payment_information_for_user from './api/payments/get_payment_information_for_user.js'
+import get_user_bundles from './api/payments/get_user_bundles.js'
 import get_user_subscription from './api/payments/get_user_subscription.js'
 import get_user_usage_collection_threshold from './api/payments/get_user_usage_collection_threshold.js'
 import list_invoices_for_org from './api/payments/list_invoices_for_org.js'
 import list_invoices_for_user from './api/payments/list_invoices_for_user.js'
 import list_payment_methods_for_org from './api/payments/list_payment_methods_for_org.js'
 import list_payment_methods_for_user from './api/payments/list_payment_methods_for_user.js'
+import purchase_user_bundle from './api/payments/purchase_user_bundle.js'
+import quote_user_bundle from './api/payments/quote_user_bundle.js'
 import redirect_payment_method_portal_link_for_org from './api/payments/redirect_payment_method_portal_link_for_org.js'
 import redirect_payment_method_portal_link_for_user from './api/payments/redirect_payment_method_portal_link_for_user.js'
 import reset_org_usage_collection_threshold from './api/payments/reset_org_usage_collection_threshold.js'
 import reset_user_usage_collection_threshold from './api/payments/reset_user_usage_collection_threshold.js'
+import revoke_user_bundle_repurchase from './api/payments/revoke_user_bundle_repurchase.js'
 import set_default_payment_method_for_org from './api/payments/set_default_payment_method_for_org.js'
 import set_default_payment_method_for_user from './api/payments/set_default_payment_method_for_user.js'
 import set_org_usage_collection_threshold from './api/payments/set_org_usage_collection_threshold.js'
@@ -419,6 +425,7 @@ import { list_invoices_for_user_pager } from './api/payments/list_invoices_for_u
 import { list_payment_methods_for_org_pager } from './api/payments/list_payment_methods_for_org.js'
 import { list_payment_methods_for_user_pager } from './api/payments/list_payment_methods_for_user.js'
 export const payments = {
+  authorize_user_bundle_repurchase,
   create_org_subscription,
   create_payment_information_for_org,
   create_payment_information_for_user,
@@ -435,6 +442,7 @@ export const payments = {
   get_payment_balance_for_user,
   get_payment_information_for_org,
   get_payment_information_for_user,
+  get_user_bundles,
   get_user_subscription,
   get_user_usage_collection_threshold,
   list_invoices_for_org,
@@ -445,10 +453,13 @@ export const payments = {
   list_payment_methods_for_org_pager,
   list_payment_methods_for_user,
   list_payment_methods_for_user_pager,
+  purchase_user_bundle,
+  quote_user_bundle,
   redirect_payment_method_portal_link_for_org,
   redirect_payment_method_portal_link_for_user,
   reset_org_usage_collection_threshold,
   reset_user_usage_collection_threshold,
+  revoke_user_bundle_repurchase,
   set_default_payment_method_for_org,
   set_default_payment_method_for_user,
   set_org_usage_collection_threshold,
@@ -695,6 +706,7 @@ export type {
   AnnotationType,
   Announcement,
   AnnouncementResultsPage,
+  AnnouncementVideo,
   ApiCallStatus,
   ApiCallWithPrice,
   ApiCallWithPriceResultsPage,
@@ -715,6 +727,7 @@ export type {
   AttachmentRef,
   AuthApiKeyResponse,
   AuthCallback,
+  AutoRepurchase,
   Axis,
   AxisDirectionPair,
   BatchResponse,
@@ -732,6 +745,14 @@ export type {
   BooleanSubtract,
   BooleanUnion,
   BoundingBox,
+  BundleApproval,
+  BundleCheckout,
+  BundleOffer,
+  BundleOverview,
+  BundlePurchase,
+  BundlePurchaseStatus,
+  BundleQuote,
+  BundleQuoteRequest,
   CadDesignWorkflow,
   CadDiscoverySource,
   CadExperienceLevel,
@@ -899,6 +920,7 @@ export type {
   FactoryCustomerJobVersion,
   FactoryCustomerJobVersionResultsPage,
   FactoryCustomerQuote,
+  FactoryCustomerQuoteLine,
   FactoryInvoiceDocument,
   FactoryInvoiceLine,
   FactoryInvoiceSummary,
@@ -1114,6 +1136,7 @@ export type {
   ProjectPointsToPlane,
   ProjectPublicationInfoResponse,
   ProjectResponse,
+  ProjectScene,
   ProjectSemanticSearchMatch,
   ProjectSemanticSearchRequest,
   ProjectShareLinkResponse,
@@ -1148,6 +1171,7 @@ export type {
   RelativeTo,
   RemoveSceneObjects,
   RenameProjectLibraryRequest,
+  RepurchaseApproval,
   Revolve,
   RevolveAboutEdge,
   Rotation,
@@ -1225,8 +1249,12 @@ export type {
   StepSchema,
   StlStorage,
   StorageProvider,
+  SubmittedInputs,
+  SubmittedPart,
   SubscriptionActionType,
   SubscriptionBillingMode,
+  SubscriptionCheckout,
+  SubscriptionCheckoutStatus,
   SubscriptionTierFeature,
   SubscriptionTierPrice,
   SubscriptionTierType,
@@ -1234,6 +1262,7 @@ export type {
   SuccessWebSocketResponse,
   SupportInquiryType,
   SupportTier,
+  SupportingFile,
   SurfaceArea,
   SurfaceBlend,
   SurfaceCreated,

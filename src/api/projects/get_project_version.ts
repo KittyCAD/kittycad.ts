@@ -7,6 +7,7 @@ interface GetProjectVersionInput {
   client?: Client
   id: Uuid
   version_id: Uuid
+  include_scene?: boolean
 }
 
 type GetProjectVersionReturn = ProjectVersionDetailResponse
@@ -20,6 +21,7 @@ type GetProjectVersionReturn = ProjectVersionDetailResponse
  * @property {Client} [client] Optional client with auth token.
  * @property {Uuid} id Project identifier. (path)
  * @property {Uuid} version_id Requested version identifier. (path)
+ * @property {boolean} include_scene Include references to the saved entrypoint's GLB and KCL graph when available. This never starts a build or reserves a modeling engine. (query)
  * @returns {Promise<GetProjectVersionReturn>} successful operation
  *
  * Possible return types: ProjectVersionDetailResponse
@@ -28,9 +30,10 @@ export default async function get_project_version({
   client,
   id,
   version_id,
+  include_scene,
 }: GetProjectVersionInput): Promise<GetProjectVersionReturn> {
   const path = `/user/projects/${id}/versions/${version_id}`
-  const qs = buildQuery({})
+  const qs = buildQuery({ include_scene: include_scene })
   const url = path + qs
   // Backwards compatible for the BASE_URL env variable
   // That used to exist in only this lib, ZOO_HOST exists in the all the other

@@ -5,6 +5,7 @@ import { ZooProductSubscriptions } from '../../models.js'
 
 interface GetOrgSubscriptionInput {
   client?: Client
+  checkout?: string
 }
 
 type GetOrgSubscriptionReturn = ZooProductSubscriptions
@@ -18,15 +19,17 @@ type GetOrgSubscriptionReturn = ZooProductSubscriptions
  *
  * @param params Function parameters.
  * @property {Client} [client] Optional client with auth token.
+ * @property {string} checkout Resume verification for this invoice, or use "latest" after a lost response. (query)
  * @returns {Promise<GetOrgSubscriptionReturn>} successful operation
  *
  * Possible return types: ZooProductSubscriptions
  */
-export default async function get_org_subscription(
-  { client }: GetOrgSubscriptionInput = {} as GetOrgSubscriptionInput
-): Promise<GetOrgSubscriptionReturn> {
+export default async function get_org_subscription({
+  client,
+  checkout,
+}: GetOrgSubscriptionInput): Promise<GetOrgSubscriptionReturn> {
   const path = `/org/payment/subscriptions`
-  const qs = buildQuery({})
+  const qs = buildQuery({ checkout: checkout })
   const url = path + qs
   // Backwards compatible for the BASE_URL env variable
   // That used to exist in only this lib, ZOO_HOST exists in the all the other

@@ -6,28 +6,35 @@
 
 - Copilot clients can check `conversation_id.cloud_project_save`, send the
   saved revision in `cloud_project`, and read `cloud_project_saved` receipts.
-- Read the live stream from `events.user_events()` and artifact bytes from
-  `projects.download_project_artifact()` using the returned `Response`.
+- Subscribe to typed project notifications with `events.user_events()`.
+  It reports server readiness and disconnects and retries transient failures.
+  Use `events.user_events_raw()` to read the authenticated response directly.
 
 ### Fixed
 
-- Project archive downloads and thumbnail methods return the original `Response`
-  after checking HTTP errors, preserving binary bytes, content type, and download
-  filenames. Previously they attempted to parse image and archive bodies as JSON.
+- Endpoints whose successful OpenAPI responses declare binary bodies or
+  `Content-Disposition` return the original `Response` after checking HTTP
+  errors. This preserves bytes, content type, filenames, and checksums for
+  project archives, thumbnails, saved artifacts, and dataset downloads.
 - `ApiError.retryAfterMs` preserves `Retry-After` delays, including HTTP dates.
 
 ### Migration
 
+Pass an `onEvent` callback to `events.user_events({ client, onEvent, signal })`
+and await the promise to track the subscription's lifetime. To read the response
+body yourself, call `events.user_events_raw({ client, signal })`. Use `onReady`
+to refetch after the initial connection and each reconnect. See
+[Live project events](README.md#live-project-events).
+
+For project archives, thumbnails, and artifacts, and for
+`download_execution_job_artifact`, `download_org_dataset_conversion_original`,
+and `download_org_dataset_successful_kcl_bulk`, use `response.body`,
+`await response.arrayBuffer()`, or `await response.blob()`. Read filenames
+from `response.headers.get('content-disposition')` when the endpoint supplies them.
+
 Remove checks for `org_dataset_cloud_projects` from code that uses the
 `Feature` union. The API no longer returns that flag. Treat `OAuth2Scope` as
 a string because supported scopes now depend on the resource.
-
-For `download_project`, `download_public_project`, `download_project_version`,
-`get_project_thumbnail`, `get_public_project_thumbnail`, and
-`get_project_version_thumbnail`, read the returned response with
-`await response.arrayBuffer()` or `await response.blob()`. Read download filenames
-from `response.headers.get('content-disposition')`. JSON metadata methods and
-HTTP error behavior are unchanged.
 
 All notable changes to this project will be documented in this file.
 

@@ -1,0 +1,32 @@
+import { buildQuery, type Client } from '../../client.js';
+import type { {{eventType}}{{#each importedParamTypes}}, {{this}}{{/each}} } from '../../models.js';
+import { openSse, subscribeToSse, type SseOptions } from '../../sse.js';
+
+interface {{paramsInterfaceName}} {
+  {{{rawParamsFields}}};
+  signal?: AbortSignal;
+}
+
+/** Opens the authenticated stream and returns its response for manual consumption. */
+export function {{operationId}}_raw(
+  {{{rawParamsSignature}}}{{#if optionalParams}} = {}{{/if}}
+): Promise<Response> {
+  const path = {{{urlPathExpr}}};
+  const query = buildQuery({{{queryObjectExpr}}});
+  const headers: Record<string, string> = {};
+  {{#each headerParams}}
+  if ({{inputName}} !== undefined) headers[{{{wireNameLiteral}}}] = String({{inputName}});
+  {{/each}}
+  return openSse(path + query, '{{httpMethod}}', headers, client, signal);
+}
+
+{{{fnJsDoc}}}
+export default function {{operationId}}(
+  params: {{paramsInterfaceName}} & SseOptions<{{eventType}}>
+): Promise<void> {
+  return subscribeToSse<{{eventType}}>(
+    (signal) => {{operationId}}_raw({ ...params, signal }),
+    {{{eventFields}}},
+    params
+  );
+}
