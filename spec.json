@@ -2086,7 +2086,7 @@
           "executor"
         ],
         "summary": "Submit an execution job.",
-        "description": "Requires the execution_jobs feature for the active user or organization. Retry a submission with the same Idempotency-Key and request body to recover the original job.",
+        "description": "Retry a submission with the same Idempotency-Key and request body to recover the original job.",
         "operationId": "create_execution_job",
         "parameters": [
           {
@@ -26240,6 +26240,855 @@
         "x-billable": false
       }
     },
+    "/user/billing/auto-repurchase": {
+      "put": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Authorize automatic repurchase after a successful manual bundle purchase.",
+        "description": "Metered API usage that spends the last available credit can trigger one purchase of the same bundle on the same card. The total including tax cannot exceed the approved charge or the remaining period limit. A decline pauses repurchases. Enabling at zero does not initiate a charge.",
+        "operationId": "authorize_user_bundle_repurchase",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepurchaseApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoRepurchase"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      },
+      "delete": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Revoke permission for future repurchases. A payment already in progress may finish.",
+        "operationId": "revoke_user_bundle_repurchase",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "authorization_id",
+            "description": "The exact authorization to disable.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "successful deletion",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      },
+      "options": {
+        "tags": [
+          "hidden"
+        ],
+        "summary": "OPTIONS endpoint.",
+        "description": "This is necessary for some preflight requests, specifically POST, PUT, and DELETE.",
+        "operationId": "options_user_auto_repurchase",
+        "responses": {
+          "204": {
+            "description": "resource updated",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      }
+    },
+    "/user/billing/bundle-purchases": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Pay for a personal bundle or resume the same payment.",
+        "description": "Show the quoted total and card before submitting. The first successful purchase switches off pay-as-you-go. Reuse the same quote ID after network errors or bank authentication. Never store the client secret or include it in a URL.",
+        "operationId": "purchase_user_bundle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BundleApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundleCheckout"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      },
+      "options": {
+        "tags": [
+          "hidden"
+        ],
+        "summary": "OPTIONS endpoint.",
+        "description": "This is necessary for some preflight requests, specifically POST, PUT, and DELETE.",
+        "operationId": "options_user_bundle_purchases",
+        "responses": {
+          "204": {
+            "description": "resource updated",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      }
+    },
+    "/user/billing/bundle-quotes": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Quote a personal credit bundle, including tax and the saved card to charge.",
+        "operationId": "quote_user_bundle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BundleQuoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundleQuote"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      },
+      "options": {
+        "tags": [
+          "hidden"
+        ],
+        "summary": "OPTIONS endpoint.",
+        "description": "This is necessary for some preflight requests, specifically POST, PUT, and DELETE.",
+        "operationId": "options_user_bundle_quotes",
+        "responses": {
+          "204": {
+            "description": "resource updated",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      }
+    },
+    "/user/billing/bundles": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Get your personal credit bundle offers, recent purchases and repurchase settings.",
+        "description": "General credits can also fund Factory orders and existing usage invoices. Checking this page never charges a payment method.",
+        "operationId": "get_user_bundles",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundleOverview"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      },
+      "options": {
+        "tags": [
+          "hidden"
+        ],
+        "summary": "OPTIONS endpoint.",
+        "description": "This is necessary for some preflight requests, specifically POST, PUT, and DELETE.",
+        "operationId": "options_user_bundles",
+        "responses": {
+          "204": {
+            "description": "resource updated",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      }
+    },
     "/user/billing/usage-collection-threshold": {
       "get": {
         "tags": [
@@ -35601,6 +36450,14 @@
             "schema": {
               "$ref": "#/components/schemas/Uuid"
             }
+          },
+          {
+            "in": "query",
+            "name": "include_scene",
+            "description": "Include references to the saved entrypoint's GLB and KCL graph when available. This never starts a build or reserves a modeling engine.",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -35694,7 +36551,7 @@
           "projects"
         ],
         "summary": "Replace one of the authenticated user's projects.",
-        "description": "Content saves use the project's content `revision` as `expected_revision` and preserve its current library assignment and publication state. Omitting `library_id`, setting it to null, or supplying another library ID here does not move the project. Use `PUT /user/projects/{id}/library` with `metadata_revision` for library changes.",
+        "description": "An unchanged save returns the current version.\n\nContent saves use the project's content `revision` as `expected_revision` and preserve its current library assignment and publication state. Omitting `library_id`, setting it to null, or supplying another library ID here does not move the project. Use `PUT /user/projects/{id}/library` with `metadata_revision` for library changes.",
         "operationId": "update_project",
         "parameters": [
           {
@@ -37923,6 +38780,14 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_scene",
+            "description": "Include references to the saved entrypoint's GLB and KCL graph when available. This never starts a build or reserves a modeling engine.",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -44156,6 +45021,7 @@
             "$ref": "#/components/schemas/Uuid"
           },
           "tag": {
+            "description": "In ZDS, `zds_popup` identifies a dialog and `zds_hotspot` a tip next to a control. Other tags and untagged announcements are for banners.",
             "type": "string"
           },
           "title": {
@@ -44165,6 +45031,14 @@
             "title": "DateTime",
             "type": "string",
             "format": "date-time"
+          },
+          "video": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnnouncementVideo"
+              }
+            ]
           }
         },
         "required": [
@@ -44195,6 +45069,24 @@
         "required": [
           "items"
         ]
+      },
+      "AnnouncementVideo": {
+        "description": "A video, a standalone image, or a video with a cover image.",
+        "type": "object",
+        "properties": {
+          "cover_url": {
+            "nullable": true,
+            "description": "HTTPS image URL. Shown on its own without a video, or as the cover before playback.",
+            "type": "string",
+            "format": "uri"
+          },
+          "url": {
+            "nullable": true,
+            "description": "Direct HTTPS URL of the video.",
+            "type": "string",
+            "format": "uri"
+          }
+        }
       },
       "ApiCallStatus": {
         "description": "The status of an async API call.",
@@ -46125,6 +47017,95 @@
           }
         }
       },
+      "AutoRepurchase": {
+        "description": "Consent, limits and progress for the current standard billing period.",
+        "type": "object",
+        "properties": {
+          "approved_quote_id": {
+            "description": "Original paid quote establishing the authorized terms.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "authorization_id": {
+            "description": "ID used when disabling this authorization.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "bundle_id": {
+            "description": "The exact offer authorized.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "credit_cents": {
+            "description": "General credits in each purchase, in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "maximum_total_cents": {
+            "description": "Maximum charge including tax, in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "pause_reason": {
+            "nullable": true,
+            "description": "A paused authorization will never retry. Revoke it and opt in again to resume.",
+            "type": "string"
+          },
+          "payment_method_id": {
+            "description": "The only card that can be charged automatically.",
+            "type": "string"
+          },
+          "period_ends_at": {
+            "title": "DateTime",
+            "description": "When the current billing period ends.",
+            "type": "string",
+            "format": "date-time"
+          },
+          "period_limit_cents": {
+            "description": "Limit across all automatic authorizations for this period, in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "period_spent_cents": {
+            "description": "Confirmed and pending automatic payments for this period, in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "requested_at": {
+            "nullable": true,
+            "title": "DateTime",
+            "description": "A pending depletion check, if any.",
+            "type": "string",
+            "format": "date-time"
+          },
+          "terms_version": {
+            "description": "Version of the terms the customer accepted.",
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "approved_quote_id",
+          "authorization_id",
+          "bundle_id",
+          "credit_cents",
+          "maximum_total_cents",
+          "payment_method_id",
+          "period_ends_at",
+          "period_limit_cents",
+          "period_spent_cents",
+          "terms_version"
+        ]
+      },
       "Axis": {
         "description": "Co-ordinate axis specifier.\n\nSee [cglearn.eu] for background reading.\n\n[cglearn.eu]: https://cglearn.eu/pub/computer-graphics/introduction-to-geometry#material-coordinate-systems-1",
         "oneOf": [
@@ -46489,6 +47470,338 @@
           "center",
           "dimensions"
         ]
+      },
+      "BundleApproval": {
+        "description": "Customer approval of a single checkout, including resuming authentication.",
+        "type": "object",
+        "properties": {
+          "accept_prepaid_billing": {
+            "description": "Accept switching off personal pay-as-you-go after payment. This never enables automatic charges.",
+            "type": "boolean"
+          },
+          "authorized_amount_cents": {
+            "description": "Exact tax-inclusive amount displayed at checkout, in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "expected_payment_method_id": {
+            "description": "Exact saved card displayed at checkout.",
+            "type": "string"
+          },
+          "quote_id": {
+            "description": "Original quote ID. Repeating a request for this ID cannot buy twice.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          }
+        },
+        "required": [
+          "accept_prepaid_billing",
+          "authorized_amount_cents",
+          "expected_payment_method_id",
+          "quote_id"
+        ],
+        "additionalProperties": false
+      },
+      "BundleCheckout": {
+        "description": "The response to an authenticated payment submission.",
+        "type": "object",
+        "properties": {
+          "client_secret": {
+            "nullable": true,
+            "description": "Only present for the account owner's active bank challenge.",
+            "type": "string"
+          },
+          "purchase": {
+            "description": "Current attempt or existing paid receipt.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BundlePurchase"
+              }
+            ]
+          }
+        },
+        "required": [
+          "purchase"
+        ]
+      },
+      "BundleOffer": {
+        "description": "A currently available personal bundle. All amounts are USD cents.",
+        "type": "object",
+        "properties": {
+          "allow_repurchase": {
+            "description": "Whether the customer may separately authorize repurchase.",
+            "type": "boolean"
+          },
+          "bundle_id": {
+            "description": "Select this offer to calculate tax and get a quote.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "credit_cents": {
+            "description": "General Zoo credits added on successful collection.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "price_cents": {
+            "description": "Price before tax.",
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "allow_repurchase",
+          "bundle_id",
+          "credit_cents",
+          "price_cents"
+        ]
+      },
+      "BundleOverview": {
+        "description": "The customer's current bundle billing state.",
+        "type": "object",
+        "properties": {
+          "auto_repurchase": {
+            "nullable": true,
+            "description": "The customer's active or paused consent. Absent by default.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoRepurchase"
+              }
+            ]
+          },
+          "offers": {
+            "description": "Offers currently available to this customer.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BundleOffer"
+            }
+          },
+          "prepaid": {
+            "description": "A successful bundle purchase disables pay-as-you-go usage for this account.",
+            "type": "boolean"
+          },
+          "purchases": {
+            "description": "The most recent 20 purchases, including attempts needing customer action.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BundlePurchase"
+            }
+          },
+          "repurchase_terms_version": {
+            "description": "Version of the repurchase terms to display and explicitly accept.",
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "offers",
+          "prepaid",
+          "purchases",
+          "repurchase_terms_version"
+        ]
+      },
+      "BundlePurchase": {
+        "description": "A purchase or attempt for this account, with no authentication secrets.",
+        "type": "object",
+        "properties": {
+          "automatic": {
+            "description": "Whether this attempt was initiated by a repurchase authorization.",
+            "type": "boolean"
+          },
+          "bundle_id": {
+            "description": "Catalog offer purchased.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "created_at": {
+            "title": "DateTime",
+            "description": "When the payment was requested.",
+            "type": "string",
+            "format": "date-time"
+          },
+          "credit_cents": {
+            "description": "Credit value in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "expires_at": {
+            "title": "DateTime",
+            "description": "Deadline to resolve any required customer action.",
+            "type": "string",
+            "format": "date-time"
+          },
+          "failure": {
+            "nullable": true,
+            "description": "Reason for a cancellation or payment review. A reversal_needs_review result requires support.",
+            "type": "string"
+          },
+          "payment_method_id": {
+            "description": "The card selected for this attempt.",
+            "type": "string"
+          },
+          "quote_id": {
+            "description": "Stable ID of the quote, payment and Zoo invoice.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "receipt_url": {
+            "nullable": true,
+            "description": "Stripe receipt for a confirmed payment, if available.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Current payment and fulfillment state.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BundlePurchaseStatus"
+              }
+            ]
+          },
+          "tax_cents": {
+            "description": "Tax in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_cents": {
+            "description": "Card amount, including tax, in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "automatic",
+          "bundle_id",
+          "created_at",
+          "credit_cents",
+          "expires_at",
+          "payment_method_id",
+          "quote_id",
+          "status",
+          "tax_cents",
+          "total_cents"
+        ]
+      },
+      "BundlePurchaseStatus": {
+        "description": "The current outcome of one bundle purchase.",
+        "oneOf": [
+          {
+            "description": "The payment is pending or under review. Check failure before retrying.",
+            "type": "string",
+            "enum": [
+              "processing"
+            ]
+          },
+          {
+            "description": "Resubmit the same approval on session. Complete any returned card challenge, then resubmit.",
+            "type": "string",
+            "enum": [
+              "requires_action"
+            ]
+          },
+          {
+            "description": "Credits were granted. Check failure for a subsequent reversal under review.",
+            "type": "string",
+            "enum": [
+              "paid"
+            ]
+          },
+          {
+            "description": "No credits were granted. A new purchase requires a new quote.",
+            "type": "string",
+            "enum": [
+              "canceled"
+            ]
+          }
+        ]
+      },
+      "BundleQuote": {
+        "description": "Review these terms before authorizing a purchase. A quote does not charge a card.",
+        "type": "object",
+        "properties": {
+          "card_brand": {
+            "description": "Brand shown for the selected card.",
+            "type": "string"
+          },
+          "card_last4": {
+            "description": "Last four digits shown for the selected card.",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "DateTime",
+            "description": "Deadline to approve the quoted price.",
+            "type": "string",
+            "format": "date-time"
+          },
+          "offer": {
+            "description": "The selected offer.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BundleOffer"
+              }
+            ]
+          },
+          "payment_method_id": {
+            "description": "Default payment method that will be charged.",
+            "type": "string"
+          },
+          "quote_id": {
+            "description": "One immutable purchase identity. Reuse this ID on retries.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "tax_cents": {
+            "description": "Tax in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_cents": {
+            "description": "Exact amount to collect from the card in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "card_brand",
+          "card_last4",
+          "expires_at",
+          "offer",
+          "payment_method_id",
+          "quote_id",
+          "tax_cents",
+          "total_cents"
+        ]
+      },
+      "BundleQuoteRequest": {
+        "description": "Request a tax-inclusive price for one offer.",
+        "type": "object",
+        "properties": {
+          "bundle_id": {
+            "description": "The catalog offer selected by the customer.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bundle_id"
+        ],
+        "additionalProperties": false
       },
       "CadDesignWorkflow": {
         "description": "Strict design-workflow enum for onboarding/CRM form submissions.",
@@ -51912,20 +53225,6 @@
             ]
           },
           {
-            "description": "Grants access to the internal execution jobs API.",
-            "type": "string",
-            "enum": [
-              "execution_jobs"
-            ]
-          },
-          {
-            "description": "Enables the authenticated hosted MCP proxy.",
-            "type": "string",
-            "enum": [
-              "hosted_mcp"
-            ]
-          },
-          {
             "description": "Ingest documents and images in org datasets using cloud projects.",
             "type": "string",
             "enum": [
@@ -52077,13 +53376,6 @@
             "type": "string",
             "enum": [
               "zookeeper_pydantic_ai"
-            ]
-          },
-          {
-            "description": "Enables sponsored, time-limited KCL project migration.",
-            "type": "string",
-            "enum": [
-              "zookeeper_kcl_migration"
             ]
           },
           {
@@ -71532,6 +72824,15 @@
             "description": "Current content version's revision. Use as expected_revision for content saves. Library moves do not change this value.",
             "type": "string"
           },
+          "scene": {
+            "nullable": true,
+            "description": "Saved scene, present only when requested and a compatible pair is available.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectScene"
+              }
+            ]
+          },
           "title": {
             "description": "User-facing project title.",
             "type": "string"
@@ -71559,6 +72860,58 @@
           "revision",
           "title",
           "updated_at"
+        ]
+      },
+      "ProjectScene": {
+        "description": "Immutable artifacts for displaying the saved entrypoint without a live modeling session.",
+        "type": "object",
+        "properties": {
+          "artifact_graph_id": {
+            "description": "KCL artifact graph for the geometry in this model.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "filenames": {
+            "description": "Project-relative module paths keyed by the graph's module IDs.",
+            "type": "object",
+            "additionalProperties": true
+          },
+          "glb_artifact_id": {
+            "description": "Binary glTF model with geometry UUIDs.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "graph_schema_version": {
+            "description": "Format version of the serialized KCL artifact graph.",
+            "type": "integer",
+            "format": "int32"
+          },
+          "kcl_lib_version": {
+            "description": "KCL library version that generated both artifacts.",
+            "type": "string"
+          },
+          "version_id": {
+            "description": "Source version to use when downloading both artifacts.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          }
+        },
+        "required": [
+          "artifact_graph_id",
+          "filenames",
+          "glb_artifact_id",
+          "graph_schema_version",
+          "kcl_lib_version",
+          "version_id"
         ]
       },
       "ProjectSemanticSearchMatch": {
@@ -71905,6 +73258,15 @@
           "project_toml_path": {
             "description": "Relative path to this version's project manifest.",
             "type": "string"
+          },
+          "scene": {
+            "nullable": true,
+            "description": "Saved scene, present only when requested and a compatible pair is available.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectScene"
+              }
+            ]
           },
           "title": {
             "description": "Title saved with this version.",
@@ -73044,6 +74406,61 @@
         "required": [
           "expected_revision"
         ]
+      },
+      "RepurchaseApproval": {
+        "description": "Explicit permission to buy the same bundle once per future depletion by metered usage. The saved card and maximum charge are taken from a completed manual purchase.",
+        "type": "object",
+        "properties": {
+          "accept_automatic_charges": {
+            "description": "Explicitly allow future automatic charges when usage consumes the last credit.",
+            "type": "boolean"
+          },
+          "approved_quote_id": {
+            "description": "A successful manual purchase on this personal account.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "authorization_id": {
+            "description": "A new random UUID per consent, reused on retries.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ]
+          },
+          "expected_payment_method_id": {
+            "description": "The default card approved for future charges.",
+            "type": "string"
+          },
+          "maximum_total_cents": {
+            "description": "Tax-inclusive maximum charge, equal to the approved manual payment, in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "period_limit_cents": {
+            "description": "Maximum total automatic spending per billing period including tax, in USD cents.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "terms_version": {
+            "description": "Version shown at the time of consent.",
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "accept_automatic_charges",
+          "approved_quote_id",
+          "authorization_id",
+          "expected_payment_method_id",
+          "maximum_total_cents",
+          "period_limit_cents",
+          "terms_version"
+        ],
+        "additionalProperties": false
       },
       "Revolve": {
         "description": "The response from the `Revolve` endpoint.",
