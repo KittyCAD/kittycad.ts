@@ -35,14 +35,16 @@ export async function openSse(
   signal?: AbortSignal
 ): Promise<Response> {
   if (signal?.aborted) throw abortError()
-  const baseUrl = (client?.baseUrl || 'https://api.zoo.dev').replace(/\/+$/, '')
+  const baseUrl = client?.baseUrl || 'https://api.zoo.dev'
+  let baseUrlEnd = baseUrl.length
+  while (baseUrl[baseUrlEnd - 1] === '/') baseUrlEnd--
   const authorization = client?.token
   headers.Accept = 'text/event-stream'
   if (authorization) headers.Authorization = `Bearer ${authorization}`
   const fetcher =
     client?.fetch || globalThis.fetch || (await import('cross-fetch')).default
   if (signal?.aborted) throw abortError()
-  const pending = fetcher(baseUrl + path, {
+  const pending = fetcher(baseUrl.slice(0, baseUrlEnd) + path, {
     method,
     headers,
     credentials: authorization || client?.oauth2 ? 'omit' : 'include',

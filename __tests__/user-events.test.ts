@@ -61,7 +61,7 @@ it('opens the raw stream with the injected URL, fetch, bearer token, and signal'
     .fn<typeof globalThis.fetch>()
     .mockResolvedValue(source.response)
   const client = new Client({
-    baseUrl: 'https://example.test/api/',
+    baseUrl: 'https://example.test/api///',
     token: 'token',
     fetch,
   })
