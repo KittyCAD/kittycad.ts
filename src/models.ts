@@ -15086,6 +15086,14 @@ export type WebSocketRequest =
       /**
        * {
        *   "nullable": true,
+       *   "format": "uuid",
+       *   "description": "Request ID of an `ExecKclProject` previously sent on this connection. If omitted, the preview runs at its place in the modeling command queue. Only one preview may be outstanding per execution. If the execution is unavailable or finishes before capture, the server returns an error."
+       * }
+       */
+      execution_id?: string
+      /**
+       * {
+       *   "nullable": true,
        *   "format": "uint64",
        *   "minimum": 0,
        *   "description": "Maximum 3DM size in bytes before optional compression, if specified."

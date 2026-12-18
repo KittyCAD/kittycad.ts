@@ -1,6 +1,6 @@
 {
   "name": "@kittycad/lib",
-  "version": "4.5.47",
+  "version": "4.5.48",
   "description": "Javascript library for KittyCAD API",
   "type": "module",
   "keywords": [
