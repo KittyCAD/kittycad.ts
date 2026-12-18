@@ -5,6 +5,7 @@ const client = new Client()
 async function example() {
   const response = await projects.get_project({
     id: '00000000-0000-0000-0000-000000000000',
+    include_scene: true,
     client,
   })
   return response

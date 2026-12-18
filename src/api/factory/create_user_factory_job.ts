@@ -12,9 +12,11 @@ interface CreateUserFactoryJobInput {
 type CreateUserFactoryJobReturn = FactoryJobResponse
 
 /**
- * Submit a part for manufacturing. Requires a signed-in Zoo account.
+ * Submit one or more parts for manufacturing. Requires a signed-in Zoo account.
  *
- * The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - one or more file parts (any part name). At least one file is required.
+ * The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - uploaded file parts, unless selecting models from a saved Project.
+ *
+ * For an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select KCL files from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.
  *
  * The submitter's identity (email, name, user id) comes from the authenticated account, not the form.
  *

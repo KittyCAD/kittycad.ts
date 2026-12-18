@@ -6,6 +6,7 @@ async function example() {
   const response = await projects.get_project_version({
     id: '00000000-0000-0000-0000-000000000000',
     version_id: '00000000-0000-0000-0000-000000000000',
+    include_scene: true,
     client,
   })
   return response

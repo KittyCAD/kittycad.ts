@@ -6,6 +6,7 @@ import { ProjectResponse, Uuid } from '../../models.js'
 interface GetProjectInput {
   client?: Client
   id: Uuid
+  include_scene?: boolean
 }
 
 type GetProjectReturn = ProjectResponse
@@ -18,6 +19,7 @@ type GetProjectReturn = ProjectResponse
  * @param params Function parameters.
  * @property {Client} [client] Optional client with auth token.
  * @property {Uuid} id The identifier. (path)
+ * @property {boolean} include_scene Include references to the saved entrypoint's GLB and KCL graph when available. This never starts a build or reserves a modeling engine. (query)
  * @returns {Promise<GetProjectReturn>} successful operation
  *
  * Possible return types: ProjectResponse
@@ -25,9 +27,10 @@ type GetProjectReturn = ProjectResponse
 export default async function get_project({
   client,
   id,
+  include_scene,
 }: GetProjectInput): Promise<GetProjectReturn> {
   const path = `/user/projects/${id}`
-  const qs = buildQuery({})
+  const qs = buildQuery({ include_scene: include_scene })
   const url = path + qs
   // Backwards compatible for the BASE_URL env variable
   // That used to exist in only this lib, ZOO_HOST exists in the all the other

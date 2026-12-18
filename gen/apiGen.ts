@@ -12,19 +12,6 @@ import {
 } from './expectedToFail.js'
 const { observe, generate } = pkg
 
-// Keep binary downloads and live event streams available to the caller.
-// Some project endpoints describe their response as */* in the spec.
-const rawResponseOperations = new Set([
-  'user_events',
-  'download_project_artifact',
-  'download_project',
-  'download_public_project',
-  'download_project_version',
-  'get_project_thumbnail',
-  'get_public_project_thumbnail',
-  'get_project_version_thumbnail',
-])
-
 function toExampleStringLiteral(value?: string): string {
   const normalized = value?.replace(/\s+/g, ' ').trim() || 'string'
   return JSON.stringify(normalized)
@@ -87,13 +74,20 @@ export default async function apiGen(lookup: Record<string, string>) {
   const writePromises = Object.entries(operations).map(
     async ([operationId, operation]) => {
       try {
-        const rawResponse = rawResponseOperations.has(operationId)
         if ('hidden' === (operation.specSection as any).tags[0]) {
           return []
         }
 
         const isWebSocket = Boolean(
           (operation.specSection as any)['x-dropshot-websocket']
+        )
+        const sse = getSseSchema(operation.specSection, spec.components, lookup)
+        const successfulResponses = getSuccessfulResponses(
+          operation.specSection,
+          spec.components
+        )
+        const rawResponse = successfulResponses.some((response) =>
+          isDownload(response, spec.components)
         )
         const exampleTplPath = isWebSocket
           ? './gen/templates/exampleWs.hbs'
@@ -488,7 +482,7 @@ export default async function apiGen(lookup: Record<string, string>) {
         // If set, this takes precedence over the union of importedTypes.
         let returnTypeOverride: string | undefined
         let pagerItemTypeName: string | undefined
-        if (!isWebSocket && !rawResponse) {
+        if (!isWebSocket && !rawResponse && !sse) {
           Object.values(operation.specSection?.responses).forEach(
             (response) => {
               const schema = (response as any)?.content?.['application/json']
@@ -642,14 +636,45 @@ export default async function apiGen(lookup: Record<string, string>) {
         }
 
         let template = ''
-        if (!isWebSocket) {
+        if (sse) {
           const pascalName = toPascalCase(operationId)
-          const has204 = Object.prototype.hasOwnProperty.call(
-            operation.specSection?.responses || {},
-            '204'
-          )
+          template = await render('./gen/templates/sse.hbs', {
+            ...sse,
+            importedParamTypes: [...new Set(importedParamTypes)].filter(
+              (name) => name !== sse.eventType
+            ),
+            operationId,
+            paramsInterfaceName: `${pascalName}Request`,
+            rawParamsFields: inputTypes.join('; '),
+            rawParamsSignature: `{ ${inputParams.join(', ')}, signal }: ${pascalName}Request`,
+            optionalParams: inputParams.length === 1,
+            urlPathExpr: templateUrlOnlyPath,
+            queryObjectExpr,
+            headerParams,
+            httpMethod: operation.method.toUpperCase(),
+            fnJsDoc: buildOperationJsDoc(operation.specSection, {
+              operationId,
+              params,
+              isMultipart: false,
+              hasBody: false,
+              paramTypeMap,
+              paramRequiredMap,
+              returnTypeName: 'void',
+              importedReturnTypes: [],
+              returnDescription:
+                'Resolves on cancellation or HTTP 204. Rejects on a terminal failure.',
+            }),
+          })
+        } else if (!isWebSocket) {
+          const pascalName = toPascalCase(operationId)
+          const noJsonResponse =
+            !rawResponse &&
+            Object.prototype.hasOwnProperty.call(
+              operation.specSection?.responses || {},
+              '204'
+            )
           const returnTyping = `type ${pascalName}Return = ${
-            has204
+            noJsonResponse
               ? 'void'
               : rawResponse
                 ? 'Response'
@@ -720,8 +745,17 @@ export default async function apiGen(lookup: Record<string, string>) {
               bodyTypeName,
               returnTypeName,
               importedReturnTypes: importedTypes,
+              responseHeaders: rawResponse
+                ? [
+                    ...new Set(
+                      successfulResponses.flatMap((response) =>
+                        Object.keys(response.headers ?? {})
+                      )
+                    ),
+                  ]
+                : undefined,
             }),
-            noJsonResponse: has204,
+            noJsonResponse,
             rawResponse,
             pager: Boolean(pagerItemTypeName),
             pagerItemTypeName: pagerItemTypeName || 'unknown',
@@ -808,17 +842,21 @@ export default async function apiGen(lookup: Record<string, string>) {
             !expectTimeout &&
             (testsExpectedToThrow.includes(testPath) ||
               !testsExpectedToSucceed.includes(testPath))
-          exampleTemplate = await render(exampleTplPath, {
-            tag: safeTag,
-            operationId,
-            params: paramsStr,
-            hasParams,
-            importFs: needsFsImport,
-            expectThrow,
-            expectTimeout,
-            pager: Boolean(pagerItemTypeName),
-            pagerFnName: `${operationId}_pager`,
-          })
+          exampleTemplate = await render(
+            sse ? './gen/templates/exampleSse.hbs' : exampleTplPath,
+            {
+              tag: safeTag,
+              operationId,
+              params: paramsStr,
+              hasParams,
+              importFs: needsFsImport,
+              expectThrow,
+              expectTimeout,
+              pager: Boolean(pagerItemTypeName),
+              pagerFnName: `${operationId}_pager`,
+              test: Boolean(sse),
+            }
+          )
         }
         let genTest = exampleTemplate
 
@@ -826,7 +864,7 @@ export default async function apiGen(lookup: Record<string, string>) {
           ['console.log(JSON.stringify(response, null, 2));', ''],
         ])
         // If this test is a timeout-only check, drop unused ApiError import
-        if (!isWebSocket) {
+        if (!sse && !isWebSocket) {
           const testPath = toTestPathString(tag, operationId)
           const expectTimeout = expectedToTimeout.includes(testPath)
           if (expectTimeout) {
@@ -845,7 +883,13 @@ export default async function apiGen(lookup: Record<string, string>) {
               'utf8'
             )
           : Promise.resolve()
-        if (!isWebSocket) {
+        if (sse) {
+          exampleTemplate = await render('./gen/templates/exampleSse.hbs', {
+            tag: safeTag,
+            operationId,
+            params: inputParamsExamples.filter(Boolean).join(', '),
+          })
+        } else if (!isWebSocket) {
           exampleTemplate = replacer(exampleTemplate, [
             ["from '../../src/index.js'", "from '@kittycad/lib'"],
             [/describe\('Testing(.|\n)+?(}\);)(.|\n)+?(}\);)/g, ''],
@@ -913,6 +957,12 @@ export default async function apiGen(lookup: Record<string, string>) {
             `import ${operationId} from './api/${tag}/${operationId}.js';`
           )
           indexFile[safeTag].exportsStr.push(operationId)
+          if (sse) {
+            indexFile[safeTag].importsStr.push(
+              `import { ${operationId}_raw } from './api/${tag}/${operationId}.js';`
+            )
+            indexFile[safeTag].exportsStr.push(`${operationId}_raw`)
+          }
           if (pagerItemTypeName) {
             indexFile[safeTag].importsStr.push(
               `import { ${operationId}_pager } from './api/${tag}/${operationId}.js';`
@@ -1061,6 +1111,116 @@ export function isObj(obj: any) {
   )
 }
 
+function getSuccessfulResponses(
+  operation: OpenAPIV3.OperationObject,
+  components: OpenAPIV3.ComponentsObject
+): OpenAPIV3.ResponseObject[] {
+  const responses: OpenAPIV3.ResponseObject[] = []
+  for (const [status, response] of Object.entries(operation.responses)) {
+    if (!/^2(?:\d\d|XX)$/.test(status)) continue
+    const resolved = isRef(response)
+      ? components.responses?.[response.$ref.split('/').pop()]
+      : response
+    if (resolved && !isRef(resolved)) responses.push(resolved)
+  }
+  return responses
+}
+
+function isDownload(
+  response: OpenAPIV3.ResponseObject,
+  components: OpenAPIV3.ComponentsObject
+): boolean {
+  return (
+    Object.keys(response.headers ?? {}).some(
+      (name) => name.toLowerCase() === 'content-disposition'
+    ) ||
+    Object.values(response.content ?? {}).some(({ schema }) => {
+      const resolved = isRef(schema)
+        ? components.schemas?.[schema.$ref.split('/').pop()]
+        : schema
+      return (
+        resolved &&
+        !isRef(resolved) &&
+        resolved.type === 'string' &&
+        resolved.format === 'binary'
+      )
+    })
+  )
+}
+
+export function getSseEventReference(
+  operation: OpenAPIV3.OperationObject,
+  components: OpenAPIV3.ComponentsObject
+) {
+  for (const response of getSuccessfulResponses(operation, components)) {
+    const media = response.content?.['text/event-stream'] as
+      | (OpenAPIV3.MediaTypeObject & {
+          'x-event-schema'?: OpenAPIV3.ReferenceObject
+        })
+      | undefined
+    if (!media) continue
+
+    const ref = media['x-event-schema']?.$ref
+    if (!ref?.startsWith('#/components/schemas/')) {
+      throw new Error('SSE response must reference a model in x-event-schema.')
+    }
+    return ref
+  }
+  return undefined
+}
+
+function getSseSchema(
+  operation: OpenAPIV3.OperationObject,
+  components: OpenAPIV3.ComponentsObject,
+  lookup: Record<string, string>
+) {
+  const ref = getSseEventReference(operation, components)
+  if (!ref) return undefined
+  const eventType = lookup[ref]
+  const schema = components.schemas?.[eventType]
+  if (!schema || isRef(schema)) {
+    throw new Error(`SSE payload schema ${ref} was not found.`)
+  }
+  const eventFields = Object.fromEntries(
+    (schema.oneOf ?? [schema]).flatMap((variant) => {
+      const shape = isRef(variant)
+        ? components.schemas?.[variant.$ref.split('/').pop()]
+        : variant
+      const tag = shape && !isRef(shape) ? shape.properties?.type : undefined
+      if (
+        !shape ||
+        isRef(shape) ||
+        !tag ||
+        isRef(tag) ||
+        tag.type !== 'string' ||
+        !tag.enum?.length
+      ) {
+        throw new Error(
+          `SSE payload ${eventType} must have string enum values for type.`
+        )
+      }
+      const required = new Set(shape.required)
+      const fields = Object.entries(shape.properties).map(
+        ([name, property]) => {
+          const schema = isRef(property)
+            ? components.schemas?.[property.$ref.split('/').pop()]
+            : property
+          const type = schema && !isRef(schema) ? schema.type : undefined
+          return {
+            name,
+            type: type === 'integer' ? 'number' : type,
+            optional: !required.has(name) || undefined,
+            nullable:
+              (schema && !isRef(schema) && schema.nullable) || undefined,
+          }
+        }
+      )
+      return tag.enum.map((name) => [name, fields])
+    })
+  )
+  return { eventType, eventFields: JSON.stringify(eventFields) }
+}
+
 function escapeRegExp(str: string): string {
   // Escape special regex characters for safe embedding
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -1099,6 +1259,8 @@ function buildOperationJsDoc(
     bodyTypeName?: string
     returnTypeName: string
     importedReturnTypes: string[]
+    returnDescription?: string
+    responseHeaders?: string[]
   }
 ): string {
   const lines: string[] = []
@@ -1157,9 +1319,15 @@ function buildOperationJsDoc(
     retDesc = anyResp?.description || ''
   }
   const returnsType = `Promise<${opts.returnTypeName}>`
-  if (retDesc)
+  if (opts.returnDescription)
+    lines.push(`@returns {${returnsType}} ${opts.returnDescription}`)
+  else if (retDesc)
     lines.push(`@returns {${returnsType}} ${sanitizeForJsDoc(retDesc)}`)
   else lines.push(`@returns {${returnsType}} Response payload.`)
+  if (opts.responseHeaders?.length) {
+    const names = opts.responseHeaders.map((name) => `\`${name}\``).join(', ')
+    lines.push(`The response exposes ${names} through \`response.headers\`.`)
+  }
 
   if ((opts.importedReturnTypes || []).length) {
     lines.push(

@@ -17,7 +17,7 @@ type CreateExecutionJobReturn = ExecutionJobResponse
 /**
  * Submit an execution job.
  *
- * Requires the execution_jobs feature for the active user or organization. Retry a submission with the same Idempotency-Key and request body to recover the original job.
+ * Retry a submission with the same Idempotency-Key and request body to recover the original job.
  *
  * Tags: executor
  *

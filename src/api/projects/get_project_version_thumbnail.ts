@@ -21,6 +21,7 @@ type GetProjectVersionThumbnailReturn = Response
  * @property {Uuid} id Project identifier. (path)
  * @property {Uuid} version_id Requested version identifier. (path)
  * @returns {Promise<GetProjectVersionThumbnailReturn>} The project thumbnail image.
+ * The response exposes `Cache-Control`, `X-Api-Call-Id` through `response.headers`.
  */
 export default async function get_project_version_thumbnail({
   client,

@@ -1,6 +1,9 @@
 import { vi } from 'vitest'
 import { Client } from '../src/client'
-import userEvents from '../src/api/events/user_events'
+import { user_events_raw } from '../src/api/events/user_events'
+import downloadExecutionJobArtifact from '../src/api/executor/download_execution_job_artifact'
+import downloadOrgDatasetConversionOriginal from '../src/api/orgs/download_org_dataset_conversion_original'
+import downloadOrgDatasetSuccessfulKclBulk from '../src/api/orgs/download_org_dataset_successful_kcl_bulk'
 import downloadProjectArtifact from '../src/api/projects/download_project_artifact'
 import downloadProject from '../src/api/projects/download_project'
 import downloadPublicProject from '../src/api/projects/download_public_project'
@@ -12,6 +15,21 @@ import getProjectVersionThumbnail from '../src/api/projects/get_project_version_
 const id = '00000000-0000-0000-0000-000000000001'
 const version_id = '00000000-0000-0000-0000-000000000002'
 const endpoints = [
+  {
+    name: 'execution job artifact',
+    call: (client: Client) =>
+      downloadExecutionJobArtifact({ client, id, artifact_id: id }),
+  },
+  {
+    name: 'dataset original',
+    call: (client: Client) =>
+      downloadOrgDatasetConversionOriginal({ client, id, conversion_id: id }),
+  },
+  {
+    name: 'dataset KCL archive',
+    call: (client: Client) =>
+      downloadOrgDatasetSuccessfulKclBulk({ client, id }),
+  },
   {
     name: 'version artifact',
     call: (client: Client) =>
@@ -113,7 +131,7 @@ it('returns the live project event stream without reading its body', async () =>
     headers: { 'content-type': 'text/event-stream' },
   })
   const client = new Client({ fetch: async () => response })
-  const result = await userEvents({ client })
+  const result = await user_events_raw({ client })
   expect(result).toBe(response)
   expect(result.bodyUsed).toBe(false)
   await result.body?.cancel()

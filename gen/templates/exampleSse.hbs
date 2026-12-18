@@ -1,0 +1,34 @@
+import { Client, {{tag}} } from '@kittycad/lib';
+
+{{#if test}}
+const client = new Client({ fetch: async () => new Response(null, { status: 204 }) });
+{{else}}
+const client = new Client();
+{{/if}}
+const controller = new AbortController();
+
+function example() {
+  return {{tag}}.{{operationId}}({
+    {{#if params}}{{{params}}},{{/if}}
+    client,
+    signal: controller.signal,
+    onReady() {
+      // Read current state after the initial connection and every reconnect.
+    },
+    onEvent(event) {
+      console.log(event);
+    },
+    onDisconnect(error) {
+      console.error(error);
+    },
+  });
+}
+
+{{#if test}}
+it('finishes the SSE subscription on HTTP 204', async () => {
+  await expect(example()).resolves.toBeUndefined();
+});
+{{else}}
+// Call controller.abort() when the subscription is no longer needed.
+await example();
+{{/if}}
