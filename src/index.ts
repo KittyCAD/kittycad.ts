@@ -396,6 +396,7 @@ import get_payment_balance_for_org from './api/payments/get_payment_balance_for_
 import get_payment_balance_for_user from './api/payments/get_payment_balance_for_user.js'
 import get_payment_information_for_org from './api/payments/get_payment_information_for_org.js'
 import get_payment_information_for_user from './api/payments/get_payment_information_for_user.js'
+import get_public_credit_bundles from './api/payments/get_public_credit_bundles.js'
 import get_user_bundles from './api/payments/get_user_bundles.js'
 import get_user_subscription from './api/payments/get_user_subscription.js'
 import get_user_usage_collection_threshold from './api/payments/get_user_usage_collection_threshold.js'
@@ -442,6 +443,7 @@ export const payments = {
   get_payment_balance_for_user,
   get_payment_information_for_org,
   get_payment_information_for_user,
+  get_public_credit_bundles,
   get_user_bundles,
   get_user_subscription,
   get_user_usage_collection_threshold,
@@ -1152,6 +1154,7 @@ export type {
   ProjectionCurveSource,
   ProjectionCurveVisibility,
   ProjectionHiddenLineMode,
+  PublicBundleOffer,
   PublicEmailMarketingConsentRequest,
   PublicMailingListMembershipRequest,
   PublicProjectOwnerResponse,
