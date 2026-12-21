@@ -4505,7 +4505,7 @@ export type Feature =
   | 'drawings'
   | 'ifc_model_tree'
   | 'scene_browser'
-  | 'zds_project_shell_refactor'
+  | 'zds_homebase'
   | 'plugins'
   | 'proprietary_to_kcl_conversion_beta'
   | 'sketch_experimental_features'
@@ -12673,6 +12673,13 @@ export type ProjectionCurveVisibility = 'visible' | 'hidden'
 
 export type ProjectionHiddenLineMode = 'visible_only' | 'include_hidden'
 
+export interface PublicBundleOffer {
+  /** format:int64, description:General Zoo credit granted. */
+  credit_cents: number
+  /** format:int64, description:Price before tax. */
+  price_cents: number
+}
+
 export interface PublicEmailMarketingConsentRequest {
   /** format:email, description:The email */
   email: string
@@ -16183,6 +16190,7 @@ export interface Models {
   ProjectionCurveSource: ProjectionCurveSource
   ProjectionCurveVisibility: ProjectionCurveVisibility
   ProjectionHiddenLineMode: ProjectionHiddenLineMode
+  PublicBundleOffer: PublicBundleOffer
   PublicEmailMarketingConsentRequest: PublicEmailMarketingConsentRequest
   PublicMailingListMembershipRequest: PublicMailingListMembershipRequest
   PublicProjectOwnerResponse: PublicProjectOwnerResponse
