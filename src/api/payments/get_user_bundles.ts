@@ -12,7 +12,7 @@ type GetUserBundlesReturn = BundleOverview
 /**
  * Get your personal credit bundle offers, recent purchases and repurchase settings.
  *
- * General credits can also fund Factory orders and existing usage invoices. Checking this page never charges a payment method.
+ * Credits can fund existing usage invoices. Factory orders are excluded. Checking this page never charges a payment method.
  *
  * Tags: payments
  *

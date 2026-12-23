@@ -14299,7 +14299,7 @@
           {
             "in": "query",
             "name": "use_credits",
-            "description": "Include available Zoo usage credits in the checkout estimate.",
+            "description": "Used only for earlier invoices. New quotes always show the full price.",
             "schema": {
               "type": "boolean"
             }
@@ -14536,7 +14536,7 @@
           {
             "in": "query",
             "name": "use_credits",
-            "description": "Apply available Zoo usage credits to this purchase before charging the default card.",
+            "description": "For recovery only, match the original invoice's credit selection.",
             "schema": {
               "type": "boolean"
             }
@@ -15347,11 +15347,26 @@
           }
         ],
         "requestBody": {
+          "description": "Send changes as a JSON body part. For structured jobs include the full ordered parts list. Upload only new or replaced files using their relative paths as filenames. Legacy file-only revisions may omit the body part.",
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "string",
-                "format": "binary"
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "$ref": "#/components/schemas/FactoryRevisionForm"
+                  }
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "minProperties": 1
+              },
+              "encoding": {
+                "body": {
+                  "contentType": "application/json"
+                }
               }
             }
           },
@@ -27109,7 +27124,7 @@
           "payments"
         ],
         "summary": "Get your personal credit bundle offers, recent purchases and repurchase settings.",
-        "description": "General credits can also fund Factory orders and existing usage invoices. Checking this page never charges a payment method.",
+        "description": "Credits can fund existing usage invoices. Factory orders are excluded. Checking this page never charges a payment method.",
         "operationId": "get_user_bundles",
         "responses": {
           "200": {
@@ -29497,14 +29512,32 @@
           "hidden"
         ],
         "summary": "Submit one or more parts for manufacturing. Requires a signed-in Zoo account.",
-        "description": "The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings \"true\"/\"false\".   The job pins that revision without changing billing or following later address-book edits. - uploaded file parts, unless selecting models from a saved Project.\n\nFor an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select KCL files from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.\n\nThe submitter's identity (email, name, user id) comes from the authenticated account, not the form.\n\nFetch `GET /user/factory/materials` and `GET /user/factory/finishes`, then send the returned exact `material` and `finish` names. The server rejects missing, non-string, unknown, deleted, and internal-only choices with these stable field-specific `error_code` values: - `factory_material_input_missing` - `factory_material_input_invalid_type` - `factory_material_not_found` - `factory_material_not_customer_visible` - `factory_finish_input_missing` - `factory_finish_input_invalid_type` - `factory_finish_not_found` - `factory_finish_not_customer_visible` - `quantity`: a positive integer.\n\nExample `body` part: ```json { \"fields\": { \"material\": \"6061 Aluminum\", \"finish\": \"Anodized\", \"quantity\": 10 }, \"shipping_address_revision_id\": \"00000000-0000-4000-8000-000000000001\", \"is_expedited\": false } ```\n\nExample request (curl): ``` curl -X POST https://api.zoo.dev/user/factory/jobs \\   -H \"Authorization: Bearer $ZOO_API_TOKEN\" \\   -F 'body={\"fields\":{\"material\":\"6061 Aluminum\",\"finish\":\"Anodized\",\"quantity\":10},\"shipping_address_revision_id\":\"00000000-0000-4000-8000-000000000001\",\"is_expedited\":false};type=application/json' \\   -F 'file=@bracket.step' ```\n\nReturns `201` with the created job (`FactoryJobResponse`).",
+        "description": "The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings \"true\"/\"false\".   The job pins that revision without changing billing or following later address-book edits. - uploaded file parts, unless selecting models from a saved Project.\n\nFor an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select any mix of KCL, STEP, and STP models from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.\n\nThe submitter's identity (email, name, user id) comes from the authenticated account, not the form.\n\nFetch `GET /user/factory/materials` and `GET /user/factory/finishes`, then send the returned exact `material` and `finish` names. The server rejects missing, non-string, unknown, deleted, and internal-only choices with these stable field-specific `error_code` values: - `factory_material_input_missing` - `factory_material_input_invalid_type` - `factory_material_not_found` - `factory_material_not_customer_visible` - `factory_finish_input_missing` - `factory_finish_input_invalid_type` - `factory_finish_not_found` - `factory_finish_not_customer_visible` - `quantity`: a positive integer.\n\nExample `body` part: ```json { \"fields\": { \"material\": \"6061 Aluminum\", \"finish\": \"Anodized\", \"quantity\": 10 }, \"shipping_address_revision_id\": \"00000000-0000-4000-8000-000000000001\", \"is_expedited\": false } ```\n\nExample request (curl): ``` curl -X POST https://api.zoo.dev/user/factory/jobs \\   -H \"Authorization: Bearer $ZOO_API_TOKEN\" \\   -F 'body={\"fields\":{\"material\":\"6061 Aluminum\",\"finish\":\"Anodized\",\"quantity\":10},\"shipping_address_revision_id\":\"00000000-0000-4000-8000-000000000001\",\"is_expedited\":false};type=application/json' \\   -F 'file=@bracket.step' ```\n\nReturns `201` with the created job (`FactoryJobResponse`).",
         "operationId": "create_user_factory_job",
         "requestBody": {
+          "description": "Send the intake form as a JSON body part. Include the model and supporting files using their relative paths as filenames, or select saved Studio models without uploading files.",
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "string",
-                "format": "binary"
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "$ref": "#/components/schemas/FactoryIntakeForm"
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "minProperties": 1
+              },
+              "encoding": {
+                "body": {
+                  "contentType": "application/json"
+                }
               }
             }
           },
@@ -30440,7 +30473,7 @@
         "tags": [
           "factory"
         ],
-        "summary": "Get your published Factory quote with its current shipping, tax, credits, and checkout total.",
+        "summary": "Get your published Factory quote with shipping, tax, and the checkout total.",
         "operationId": "get_user_factory_quote",
         "parameters": [
           {
@@ -30473,7 +30506,7 @@
           {
             "in": "query",
             "name": "use_credits",
-            "description": "Include available Zoo usage credits in the checkout estimate.",
+            "description": "Used only for earlier invoices. New quotes always show the full price.",
             "schema": {
               "type": "boolean"
             }
@@ -30710,7 +30743,7 @@
           {
             "in": "query",
             "name": "use_credits",
-            "description": "Apply available Zoo usage credits to this purchase before charging the default card.",
+            "description": "For recovery only, match the original invoice's credit selection.",
             "schema": {
               "type": "boolean"
             }
@@ -31521,11 +31554,26 @@
           }
         ],
         "requestBody": {
+          "description": "Send changes as a JSON body part. For structured jobs include the full ordered parts list. Upload only new or replaced files using their relative paths as filenames. Legacy file-only revisions may omit the body part.",
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "string",
-                "format": "binary"
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "$ref": "#/components/schemas/FactoryRevisionForm"
+                  }
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "minProperties": 1
+              },
+              "encoding": {
+                "body": {
+                  "contentType": "application/json"
+                }
               }
             }
           },
@@ -41617,6 +41665,289 @@
         "responses": {
           "204": {
             "description": "successful operation, no content",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      }
+    },
+    "/user/zookeeper/simulation-permission": {
+      "get": {
+        "tags": [
+          "ml"
+        ],
+        "summary": "Get the signed-in user's simulation permission.",
+        "operationId": "get_simulation_permission",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationPermissionSettings"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      },
+      "put": {
+        "tags": [
+          "ml"
+        ],
+        "summary": "Set the signed-in user's simulation permission.",
+        "description": "Send the version from the last read or save. A stale version returns 409.",
+        "operationId": "set_simulation_permission",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationPermissionSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Access-Control-Allow-Credentials header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Access-Control-Allow-Headers header. This is a comma-separated list of headers.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Access-Control-Allow-Methods header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Access-Control-Allow-Origin header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Content-Location": {
+                "description": "The Content-Location header for responses that are not the final destination. This is used to indicate where the resource can be found, when it is finished.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The location header for redirects and letting users know if there is a websocket they can listen to for status updates on their operation.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Set-Cookie header.",
+                "style": "simple",
+                "schema": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "X-Api-Call-Id": {
+                "description": "ID for this request. We return it so that users can report this to us and help us debug their problems.",
+                "style": "simple",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationPermissionSettings"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-billable": false
+      },
+      "options": {
+        "tags": [
+          "hidden"
+        ],
+        "summary": "OPTIONS endpoint.",
+        "description": "This is necessary for some preflight requests, specifically POST, PUT, and DELETE.",
+        "operationId": "options_simulation_permission",
+        "responses": {
+          "204": {
+            "description": "resource updated",
             "headers": {
               "Access-Control-Allow-Credentials": {
                 "description": "Access-Control-Allow-Credentials header.",
@@ -53080,6 +53411,37 @@
           }
         ]
       },
+      "FactoryIntakeForm": {
+        "description": "Request payload for a Factory job submission. Sent as the multipart part named `body` (JSON); files are sent as additional multipart parts.",
+        "type": "object",
+        "properties": {
+          "fields": {
+            "description": "Shared `notes` and `needed_by` for itemized jobs. For a legacy upload, include the catalog `material` and `finish` here along with the quantity."
+          },
+          "is_expedited": {
+            "description": "Shipping speed, independently of manufacturing priority. The flag must be supplied even when false.",
+            "type": "boolean"
+          },
+          "parts": {
+            "nullable": true,
+            "description": "A complete list of requested models. Omit for legacy file uploads.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactoryPartRequest"
+            }
+          },
+          "project_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "shipping_address_revision_id": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        },
+        "required": [
+          "is_expedited",
+          "shipping_address_revision_id"
+        ]
+      },
       "FactoryInvoiceDocument": {
         "description": "A settled Zoo invoice and its itemized purchase.",
         "type": "object",
@@ -53259,7 +53621,7 @@
             ]
           },
           "status": {
-            "description": "The workflow status after submission (`new` for creation, `quoting` for a revision).",
+            "description": "The workflow status after submission (`new` for both new jobs and revisions).",
             "type": "string"
           }
         },
@@ -53267,6 +53629,45 @@
           "id",
           "status"
         ]
+      },
+      "FactoryPartRequest": {
+        "type": "object",
+        "properties": {
+          "finish": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "project_version_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "supporting_files": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactorySupportingFileRequest"
+            }
+          }
+        },
+        "required": [
+          "finish",
+          "material",
+          "path",
+          "quantity"
+        ],
+        "additionalProperties": false
       },
       "FactoryPaymentAuthorization": {
         "description": "Authorize only the reviewed price on the reviewed card.",
@@ -53292,11 +53693,11 @@
           },
           "tax_calculation_id": {
             "nullable": true,
-            "description": "Frozen tax calculation displayed in the quote. Omitted for a fully funded order.",
+            "description": "Frozen tax calculation displayed in the quote. Omitted for a zero total.",
             "type": "string"
           },
           "use_credits": {
-            "description": "Apply the selected Zoo wallet credits.",
+            "description": "Set to false for new orders. For retries, reuse the original payment terms.",
             "type": "boolean"
           }
         },
@@ -53409,12 +53810,12 @@
             "format": "int64"
           },
           "available_credits_cents": {
-            "description": "Zoo usage credits currently available to the customer.",
+            "description": "Always zero. New Factory orders cannot use Zoo credits.",
             "type": "integer",
             "format": "int64"
           },
           "credits_applied_cents": {
-            "description": "Zoo usage credits applied to this purchase.",
+            "description": "Credits already applied to an earlier payment attempt. Zero for new orders.",
             "type": "integer",
             "format": "int64"
           },
@@ -53446,7 +53847,7 @@
           },
           "tax_calculation_id": {
             "nullable": true,
-            "description": "Stripe Tax calculation for this exact checkout. Fully funded purchases have none.",
+            "description": "Stripe Tax calculation for this exact checkout. Zero-total purchases have none.",
             "type": "string"
           },
           "tax_cents": {
@@ -53472,6 +53873,53 @@
           "tax_cents",
           "total_cents"
         ]
+      },
+      "FactoryRevisionForm": {
+        "description": "Staged customer-facing changes submitted as the JSON multipart part named `body`.",
+        "type": "object",
+        "properties": {
+          "fields": {
+            "description": "Changed manufacturing context; omitted fields carry forward.",
+            "default": {},
+            "type": "object",
+            "additionalProperties": true
+          },
+          "parts": {
+            "nullable": true,
+            "description": "A complete list of requested models. Omit for legacy file uploads.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactoryPartRequest"
+            }
+          },
+          "project_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "removed_files": {
+            "description": "Relative paths of submitted files to omit from the new revision, not file IDs.",
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "FactorySupportingFileRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "project_version_id": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
       },
       "FailureWebSocketResponse": {
         "description": "Unsuccessful Websocket response.",
@@ -75736,6 +76184,56 @@
           "face_id",
           "path_id"
         ]
+      },
+      "SimulationPermission": {
+        "description": "Account-wide authorization for new Zookeeper simulations.",
+        "oneOf": [
+          {
+            "description": "Ask before each run.",
+            "type": "string",
+            "enum": [
+              "ask"
+            ]
+          },
+          {
+            "description": "Allow new simulations without prompting.",
+            "type": "string",
+            "enum": [
+              "always_allow"
+            ]
+          },
+          {
+            "description": "Block new simulations.",
+            "type": "string",
+            "enum": [
+              "never"
+            ]
+          }
+        ]
+      },
+      "SimulationPermissionSettings": {
+        "description": "Saved permission for Zookeeper simulations across the user's projects.",
+        "type": "object",
+        "properties": {
+          "permission": {
+            "description": "How Zookeeper handles new simulation runs.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SimulationPermission"
+              }
+            ]
+          },
+          "version": {
+            "description": "Version returned by the last read or save. Zero represents the unsaved default.",
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "permission",
+          "version"
+        ],
+        "additionalProperties": false
       },
       "SketchGetInfo": {
         "description": "The response from the 'SketchGetInfo'.",
