@@ -12,7 +12,7 @@ async function example() {
         'Exact default card shown to the buyer. Omitted if no card is charged.',
       payment_attempt_id: 'A UUID usually v4 or v7',
       tax_calculation_id:
-        'Frozen tax calculation displayed in the quote. Omitted for a fully funded order.',
+        'Frozen tax calculation displayed in the quote. Omitted for a zero total.',
       use_credits: true,
     },
     client,

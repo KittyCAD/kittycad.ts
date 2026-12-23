@@ -24,7 +24,7 @@ type AcceptUserFactoryQuoteReturn = FactoryQuoteAcceptance
  * @property {Uuid} job_id The manufacturing job being purchased. (path)
  * @property {Uuid} quote_id The exact published quote accepted by the customer. (path)
  * @property {Uuid} payment_attempt_id Generate once for an explicit acceptance and reuse for every transport retry. A new attempt after a confirmed decline requires a new UUID. (query)
- * @property {boolean} use_credits Apply available Zoo usage credits to this purchase before charging the default card. (query)
+ * @property {boolean} use_credits For recovery only, match the original invoice's credit selection. (query)
  * @property {number} max_amount_due_cents Maximum cash payment confirmed by the customer from the checkout preview. If the amount increases, refresh the preview before retrying acceptance. (query)
  * @returns {Promise<AcceptUserFactoryQuoteReturn>} successful operation
  *

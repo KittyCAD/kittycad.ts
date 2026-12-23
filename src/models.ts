@@ -4269,6 +4269,31 @@ export type FactoryCustomerQuoteLine =
       status: 'not_quoted'
     }
 
+export interface FactoryIntakeForm {
+  fields?: string
+  /** Shipping speed, independently of manufacturing priority. The flag must be supplied even when false. */
+  is_expedited: boolean
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "A complete list of requested models. Omit for legacy file uploads."
+   * }
+   */
+  parts?: FactoryPartRequest[]
+  /**
+   * {
+   *   "$ref": "#/components/schemas/Uuid"
+   * }
+   */
+  project_id?: Uuid
+  /**
+   * {
+   *   "$ref": "#/components/schemas/Uuid"
+   * }
+   */
+  shipping_address_revision_id: Uuid
+}
+
 export interface FactoryInvoiceDocument {
   /** Invoice identity and totals. */
   invoice: FactoryInvoiceSummary
@@ -4355,8 +4380,38 @@ export interface FactoryJobResponse {
   current_version_id?: Uuid
   /** The stable, customer-facing job id. */
   id: Uuid
-  /** The workflow status after submission (`new` for creation, `quoting` for a revision). */
+  /** The workflow status after submission (`new` for both new jobs and revisions). */
   status: string
+}
+
+export interface FactoryPartRequest {
+  finish: string
+  material: string
+  /**
+   * {
+   *   "nullable": true
+   * }
+   */
+  notes?: string
+  path: string
+  /**
+   * {
+   *   "$ref": "#/components/schemas/Uuid"
+   * }
+   */
+  project_version_id?: Uuid
+  /**
+   * {
+   *   "format": "int64"
+   * }
+   */
+  quantity: number
+  /**
+   * {
+   *   "default": []
+   * }
+   */
+  supporting_files?: FactorySupportingFileRequest[]
 }
 
 export interface FactoryPaymentAuthorization {
@@ -4379,11 +4434,11 @@ export interface FactoryPaymentAuthorization {
   /**
    * {
    *   "nullable": true,
-   *   "description": "Frozen tax calculation displayed in the quote. Omitted for a fully funded order."
+   *   "description": "Frozen tax calculation displayed in the quote. Omitted for a zero total."
    * }
    */
   tax_calculation_id?: string
-  /** Apply the selected Zoo wallet credits. */
+  /** Set to false for new orders. For retries, reuse the original payment terms. */
   use_credits: boolean
 }
 
@@ -4442,11 +4497,16 @@ export interface FactoryQuotePreview {
   /**
    * {
    *   "format": "int64",
-   *   "description": "Zoo usage credits currently available to the customer."
+   *   "description": "Always zero. New Factory orders cannot use Zoo credits."
    * }
    */
   available_credits_cents: number
-  /** format:int64, description:Zoo usage credits applied to this purchase. */
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Credits already applied to an earlier payment attempt. Zero for new orders."
+   * }
+   */
   credits_applied_cents: number
   /** Currency of all checkout amounts. */
   currency: Currency
@@ -4459,7 +4519,7 @@ export interface FactoryQuotePreview {
   /**
    * {
    *   "nullable": true,
-   *   "description": "Stripe Tax calculation for this exact checkout. Fully funded purchases have none."
+   *   "description": "Stripe Tax calculation for this exact checkout. Zero-total purchases have none."
    * }
    */
   tax_calculation_id?: string
@@ -4467,6 +4527,40 @@ export interface FactoryQuotePreview {
   tax_cents: number
   /** format:int64, description:Manufacturing, shipping, and tax combined. */
   total_cents: number
+}
+
+export interface FactoryRevisionForm {
+  /**
+   * {
+   *   "default": {},
+   *   "description": "Changed manufacturing context; omitted fields carry forward."
+   * }
+   */
+  fields?: Record<string, unknown>
+  /**
+   * {
+   *   "nullable": true,
+   *   "description": "A complete list of requested models. Omit for legacy file uploads."
+   * }
+   */
+  parts?: FactoryPartRequest[]
+  /**
+   * {
+   *   "$ref": "#/components/schemas/Uuid"
+   * }
+   */
+  project_id?: Uuid
+  removed_files?: string[]
+}
+
+export interface FactorySupportingFileRequest {
+  path: string
+  /**
+   * {
+   *   "$ref": "#/components/schemas/Uuid"
+   * }
+   */
+  project_version_id?: Uuid
 }
 
 export interface FailureWebSocketResponse {
@@ -13344,6 +13438,20 @@ export interface SideFace {
   path_id: string
 }
 
+export type SimulationPermission = 'ask' | 'always_allow' | 'never'
+
+export interface SimulationPermissionSettings {
+  /** How Zookeeper handles new simulation runs. */
+  permission: SimulationPermission
+  /**
+   * {
+   *   "format": "int64",
+   *   "description": "Version returned by the last read or save. Zero represents the unsaved default."
+   * }
+   */
+  version: number
+}
+
 export interface SketchGetInfo {
   /** All curves in this sketch. */
   curves: CurveDebug[]
@@ -15959,15 +16067,19 @@ export interface Models {
   FactoryCustomerJobVersionResultsPage: FactoryCustomerJobVersionResultsPage
   FactoryCustomerQuote: FactoryCustomerQuote
   FactoryCustomerQuoteLine: FactoryCustomerQuoteLine
+  FactoryIntakeForm: FactoryIntakeForm
   FactoryInvoiceDocument: FactoryInvoiceDocument
   FactoryInvoiceLine: FactoryInvoiceLine
   FactoryInvoiceSummary: FactoryInvoiceSummary
   FactoryInvoiceSummaryResultsPage: FactoryInvoiceSummaryResultsPage
   FactoryJobResponse: FactoryJobResponse
+  FactoryPartRequest: FactoryPartRequest
   FactoryPaymentAuthorization: FactoryPaymentAuthorization
   FactoryQuoteAcceptance: FactoryQuoteAcceptance
   FactoryQuoteDetail: FactoryQuoteDetail
   FactoryQuotePreview: FactoryQuotePreview
+  FactoryRevisionForm: FactoryRevisionForm
+  FactorySupportingFileRequest: FactorySupportingFileRequest
   FailureWebSocketResponse: FailureWebSocketResponse
   FbxStorage: FbxStorage
   Feature: Feature
@@ -16257,6 +16369,8 @@ export interface Models {
   Shortlink: Shortlink
   ShortlinkResultsPage: ShortlinkResultsPage
   SideFace: SideFace
+  SimulationPermission: SimulationPermission
+  SimulationPermissionSettings: SimulationPermissionSettings
   SketchGetInfo: SketchGetInfo
   SketchModeDisable: SketchModeDisable
   Solid2dAddHole: Solid2dAddHole
