@@ -23,7 +23,7 @@ type GetOrgFactoryQuoteReturn = FactoryQuoteDetail
  * @property {Uuid} job_id The manufacturing job being purchased. (path)
  * @property {Uuid} quote_id The exact published quote accepted by the customer. (path)
  * @property {Uuid} payment_attempt_id Identity reused by the corresponding acceptance and its transport retries. (query)
- * @property {boolean} use_credits Include available Zoo usage credits in the checkout estimate. (query)
+ * @property {boolean} use_credits Used only for earlier invoices. New quotes always show the full price. (query)
  * @returns {Promise<GetOrgFactoryQuoteReturn>} successful operation
  *
  * Possible return types: FactoryQuoteDetail
