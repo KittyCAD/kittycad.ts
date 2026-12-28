@@ -215,9 +215,11 @@ import create_proprietary_to_kcl from './api/ml/create_proprietary_to_kcl.js'
 import create_text_to_cad_part_feedback from './api/ml/create_text_to_cad_part_feedback.js'
 import get_custom_model from './api/ml/get_custom_model.js'
 import get_kcl_migration_original from './api/ml/get_kcl_migration_original.js'
+import get_simulation_permission from './api/ml/get_simulation_permission.js'
 import get_text_to_cad_part_for_user from './api/ml/get_text_to_cad_part_for_user.js'
 import list_conversations_for_user from './api/ml/list_conversations_for_user.js'
 import list_text_to_cad_parts_for_user from './api/ml/list_text_to_cad_parts_for_user.js'
+import set_simulation_permission from './api/ml/set_simulation_permission.js'
 import update_custom_model from './api/ml/update_custom_model.js'
 import { list_conversations_for_user_pager } from './api/ml/list_conversations_for_user.js'
 import { list_text_to_cad_parts_for_user_pager } from './api/ml/list_text_to_cad_parts_for_user.js'
@@ -228,6 +230,7 @@ export const ml = {
   create_text_to_cad_part_feedback,
   get_custom_model,
   get_kcl_migration_original,
+  get_simulation_permission,
   get_text_to_cad_part_for_user,
   list_conversations_for_user,
   list_conversations_for_user_pager,
@@ -235,6 +238,7 @@ export const ml = {
   list_text_to_cad_parts_for_user_pager,
   ml_copilot_ws: MlCopilotWs,
   ml_reasoning_ws: MlReasoningWs,
+  set_simulation_permission,
   update_custom_model,
 }
 
@@ -923,15 +927,19 @@ export type {
   FactoryCustomerJobVersionResultsPage,
   FactoryCustomerQuote,
   FactoryCustomerQuoteLine,
+  FactoryIntakeForm,
   FactoryInvoiceDocument,
   FactoryInvoiceLine,
   FactoryInvoiceSummary,
   FactoryInvoiceSummaryResultsPage,
   FactoryJobResponse,
+  FactoryPartRequest,
   FactoryPaymentAuthorization,
   FactoryQuoteAcceptance,
   FactoryQuoteDetail,
   FactoryQuotePreview,
+  FactoryRevisionForm,
+  FactorySupportingFileRequest,
   FailureWebSocketResponse,
   FbxStorage,
   Feature,
@@ -1221,6 +1229,8 @@ export type {
   Shortlink,
   ShortlinkResultsPage,
   SideFace,
+  SimulationPermission,
+  SimulationPermissionSettings,
   SketchGetInfo,
   SketchModeDisable,
   Solid2dAddHole,
