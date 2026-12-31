@@ -176,6 +176,7 @@ import create_file_center_of_mass from './api/file/create_file_center_of_mass.js
 import create_file_conversion from './api/file/create_file_conversion.js'
 import create_file_conversion_options from './api/file/create_file_conversion_options.js'
 import create_file_density from './api/file/create_file_density.js'
+import create_file_dfm_feature_report from './api/file/create_file_dfm_feature_report.js'
 import create_file_mass from './api/file/create_file_mass.js'
 import create_file_surface_area from './api/file/create_file_surface_area.js'
 import create_file_volume from './api/file/create_file_volume.js'
@@ -185,6 +186,7 @@ export const file = {
   create_file_conversion,
   create_file_conversion_options,
   create_file_density,
+  create_file_dfm_feature_report,
   create_file_mass,
   create_file_surface_area,
   create_file_volume,
@@ -750,6 +752,7 @@ export type {
   BooleanIntersection,
   BooleanSubtract,
   BooleanUnion,
+  Bottom,
   BoundingBox,
   BundleApproval,
   BundleCheckout,
@@ -917,6 +920,7 @@ export type {
   FaceGetGradient,
   FaceGetPosition,
   FaceIsPlanar,
+  FaceMap,
   FactoryCustomerCatalogOption,
   FactoryCustomerCatalogOptionResultsPage,
   FactoryCustomerJobDetail,
@@ -943,10 +947,14 @@ export type {
   FailureWebSocketResponse,
   FbxStorage,
   Feature,
+  FeatureReport,
+  FeatureReportCommandResponse,
+  Features,
   FileBoundingBox,
   FileCenterOfMass,
   FileConversion,
   FileDensity,
+  FileDfmFeatureReportFormat,
   FileExportFormat,
   FileImportFormat,
   FileMass,
@@ -966,6 +974,8 @@ export type {
   HiddenState,
   HighlightSetEntities,
   HighlightSetEntity,
+  Hole,
+  HoleSection,
   IceServer,
   IdSortMode,
   IdpMetadataSource,
@@ -1071,6 +1081,7 @@ export type {
   OffsetSurface,
   OkModelingCmdResponse,
   OkWebSocketResponseData,
+  Opening,
   OppositeForAngle,
   OppositeForLengthUnit,
   Org,

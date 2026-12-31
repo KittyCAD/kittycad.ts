@@ -710,6 +710,7 @@ export type AnnotationMbdLeaderPosition =
         cut_type: AnnotationMbdDimensionCutType
       }
     }
+  | { angle_from: Record<string, unknown> }
   | { auto: Record<string, unknown> }
 
 export type AnnotationMbdToleranceDisplay = 'plus_minus' | 'limits'
@@ -1909,6 +1910,44 @@ export interface BooleanUnion {
   extra_solid_ids?: string[]
 }
 
+export type Bottom =
+  | {
+      flat: {
+        /**
+         * {
+         *   "format": "uint",
+         *   "minimum": 0
+         * }
+         */
+        face_id: number
+      }
+    }
+  | {
+      conical: {
+        /**
+         * {
+         *   "format": "uint",
+         *   "minimum": 0
+         * }
+         */
+        face_ids: number[]
+        /**
+         * {
+         *   "format": "double",
+         *   "description": "Full included angle at the apex, serialized in radians."
+         * }
+         */
+        point_angle: number
+        /**
+         * {
+         *   "format": "double",
+         *   "description": "Radius at the circular base. The end radius at the apex is always 0.0."
+         * }
+         */
+        start_radius: number
+      }
+    }
+
 export interface BoundingBox {
   /** Center of the box. */
   center: Point3d
@@ -1956,7 +1995,7 @@ export interface BundleOffer {
    * }
    */
   credit_cents: number
-  /** format:int64, description:Price before tax. */
+  /** format:int64, description:Price including tax. */
   price_cents: number
 }
 
@@ -2039,7 +2078,7 @@ export interface BundleQuote {
   payment_method_id: string
   /** One immutable purchase identity. Reuse this ID on retries. */
   quote_id: Uuid
-  /** format:int64, description:Tax in USD cents. */
+  /** format:int64, description:Tax in USD cents, already included in the total. */
   tax_cents: number
   /**
    * {
@@ -4007,6 +4046,22 @@ export interface FaceIsPlanar {
   z_axis?: Point3d
 }
 
+export interface FaceMap {
+  /**
+   * {
+   *   "format": "uint",
+   *   "minimum": 0
+   * }
+   */
+  id: number
+  /**
+   * {
+   *   "nullable": true
+   * }
+   */
+  uuid?: string
+}
+
 export interface FactoryCustomerCatalogOption {
   /** Exact catalog name to submit in the corresponding intake field. */
   name: string
@@ -4618,6 +4673,26 @@ export type Feature =
   | 'unsafe_allow_localhost_shortlinks'
   | 'zoo_corp_auth'
 
+export interface FeatureReport {
+  faces: FaceMap[]
+  /**
+   * {
+   *   "$ref": "#/components/schemas/Features"
+   * }
+   */
+  features: Features
+}
+
+export interface FeatureReportCommandResponse {
+  /** Detected manufacturing features and their face map. Lengths are in meters and angles are in radians. */
+  report_json: FeatureReport
+}
+
+export interface Features {
+  /** Detected holes by index. */
+  holes: { [key: string]: Hole }
+}
+
 export interface FileBoundingBox {
   /**
    * {
@@ -4806,6 +4881,8 @@ This is the same as the API call ID. */
   /** The user ID of the user who created the API call. */
   user_id: Uuid
 }
+
+export type FileDfmFeatureReportFormat = 'step' | 'rhino'
 
 export type FileExportFormat =
   | 'fbx'
@@ -5057,6 +5134,98 @@ export interface HighlightSetEntity {
    */
   sequence?: number
 }
+
+export type Hole =
+  | {
+      blind: {
+        /**
+         * {
+         *   "$ref": "#/components/schemas/Opening"
+         * }
+         */
+        opening: Opening
+        profile: HoleSection[]
+      }
+    }
+  | {
+      through: {
+        /**
+         * {
+         *   "$ref": "#/components/schemas/Opening"
+         * }
+         */
+        end_opening: Opening
+        profile: HoleSection[]
+        /**
+         * {
+         *   "$ref": "#/components/schemas/Opening"
+         * }
+         */
+        start_opening: Opening
+      }
+    }
+
+export type HoleSection =
+  | {
+      cylinder: {
+        /**
+         * {
+         *   "format": "double"
+         * }
+         */
+        depth: number
+        /**
+         * {
+         *   "format": "uint",
+         *   "minimum": 0
+         * }
+         */
+        face_ids: number[]
+        /**
+         * {
+         *   "format": "double"
+         * }
+         */
+        radius: number
+      }
+    }
+  | {
+      cone: {
+        /**
+         * {
+         *   "format": "double"
+         * }
+         */
+        depth: number
+        /**
+         * {
+         *   "format": "double"
+         * }
+         */
+        end_radius: number
+        /**
+         * {
+         *   "format": "uint",
+         *   "minimum": 0
+         * }
+         */
+        face_ids: number[]
+        /**
+         * {
+         *   "format": "double"
+         * }
+         */
+        start_radius: number
+      }
+    }
+  | {
+      /**
+       * {
+       *   "$ref": "#/components/schemas/Bottom"
+       * }
+       */
+      bottom: Bottom
+    }
 
 export interface IceServer {
   /** nullable:true, description:Credentials for a given TURN server. */
@@ -6584,6 +6753,13 @@ export type MlCopilotServerMessage =
     }
   | {
       zookeeper_open_ai_response_checkpoint: {
+        /**
+         * {
+         *   "nullable": true,
+         *   "description": "Opaque fingerprint of the static instructions stored with this response."
+         * }
+         */
+        instruction_prefix_fingerprint?: string
         /** OpenAI Responses API response identifier. */
         response_id: string
       }
@@ -8939,6 +9115,16 @@ export type ModelingCmd =
       type: 'bounding_box'
     }
   | {
+      /**
+       * {
+       *   "format": "uuid",
+       *   "description": "ID of a scene object containing a B-rep solid, such as the ID returned by `ImportFiles` when importing a STEP file as a B-rep. Mesh-only objects are unsupported."
+       * }
+       */
+      object_id: string
+      type: 'feature_report'
+    }
+  | {
       /** The distance to offset the surface by. */
       distance: LengthUnit
       /** Flip the newly created face. */
@@ -10771,6 +10957,15 @@ export type OkModelingCmdResponse =
   | {
       /**
        * {
+       *   "$ref": "#/components/schemas/FeatureReportCommandResponse"
+       * }
+       */
+      data: FeatureReportCommandResponse
+      type: 'feature_report'
+    }
+  | {
+      /**
+       * {
        *   "$ref": "#/components/schemas/OffsetSurface"
        * }
        */
@@ -10919,6 +11114,13 @@ export type OkWebSocketResponseData =
       type: 'debug'
     }
   | { data: Record<string, unknown>; type: 'reconnect' }
+
+export type Opening =
+  | 'straight'
+  | 'counter_sink'
+  | 'counter_bore'
+  | 'counter_drill'
+  | 'unclassified'
 
 export type OppositeForAngle = string
 
@@ -12776,7 +12978,7 @@ export type ProjectionHiddenLineMode = 'visible_only' | 'include_hidden'
 export interface PublicBundleOffer {
   /** format:int64, description:General Zoo credit granted. */
   credit_cents: number
-  /** format:int64, description:Price before tax. */
+  /** format:int64, description:Price including tax. */
   price_cents: number
 }
 
@@ -15896,6 +16098,7 @@ export interface Models {
   BooleanIntersection: BooleanIntersection
   BooleanSubtract: BooleanSubtract
   BooleanUnion: BooleanUnion
+  Bottom: Bottom
   BoundingBox: BoundingBox
   BundleApproval: BundleApproval
   BundleCheckout: BundleCheckout
@@ -16063,6 +16266,7 @@ export interface Models {
   FaceGetGradient: FaceGetGradient
   FaceGetPosition: FaceGetPosition
   FaceIsPlanar: FaceIsPlanar
+  FaceMap: FaceMap
   FactoryCustomerCatalogOption: FactoryCustomerCatalogOption
   FactoryCustomerCatalogOptionResultsPage: FactoryCustomerCatalogOptionResultsPage
   FactoryCustomerJobDetail: FactoryCustomerJobDetail
@@ -16089,10 +16293,14 @@ export interface Models {
   FailureWebSocketResponse: FailureWebSocketResponse
   FbxStorage: FbxStorage
   Feature: Feature
+  FeatureReport: FeatureReport
+  FeatureReportCommandResponse: FeatureReportCommandResponse
+  Features: Features
   FileBoundingBox: FileBoundingBox
   FileCenterOfMass: FileCenterOfMass
   FileConversion: FileConversion
   FileDensity: FileDensity
+  FileDfmFeatureReportFormat: FileDfmFeatureReportFormat
   FileExportFormat: FileExportFormat
   FileImportFormat: FileImportFormat
   FileMass: FileMass
@@ -16112,6 +16320,8 @@ export interface Models {
   HiddenState: HiddenState
   HighlightSetEntities: HighlightSetEntities
   HighlightSetEntity: HighlightSetEntity
+  Hole: Hole
+  HoleSection: HoleSection
   IceServer: IceServer
   IdSortMode: IdSortMode
   IdpMetadataSource: IdpMetadataSource
@@ -16217,6 +16427,7 @@ export interface Models {
   OffsetSurface: OffsetSurface
   OkModelingCmdResponse: OkModelingCmdResponse
   OkWebSocketResponseData: OkWebSocketResponseData
+  Opening: Opening
   OppositeForAngle: OppositeForAngle
   OppositeForLengthUnit: OppositeForLengthUnit
   Org: Org
